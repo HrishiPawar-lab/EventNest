@@ -20,7 +20,10 @@ export function loadRedisConfig(env = process.env) {
 export async function connectRedis(config, logger = console) {
   const client = new Redis(config.url, {
     lazyConnect: true,
-    connectTimeout: 10000,
+    connectTimeout: 2000,
+    commandTimeout: 250,
+    enableOfflineQueue: false,
+    maxRetriesPerRequest: 1,
   });
   client.on('error', () => {
     logger.error('EventNest Redis connection error.');

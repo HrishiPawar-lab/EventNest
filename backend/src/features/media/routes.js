@@ -20,6 +20,7 @@ export function createMediaRouter({
   mediaService = createMediaService(),
   eventModel,
   venueModel,
+  cache,
 } = {}) {
   const router = Router();
   const uploadLimit = createUserRateLimit({
@@ -62,15 +63,15 @@ export function createMediaRouter({
             'Unsupported image type',
           );
         }
-        response.json({
-          data: await mediaService.replace(
-            kind,
-            request.params[param],
-            request.eventNestUser._id,
-            request.body,
-            request.headers['content-type'],
-          ),
-        });
+        const result = await mediaService.replace(
+          kind,
+          request.params[param],
+          request.eventNestUser._id,
+          request.body,
+          request.headers['content-type'],
+        );
+        if (kind === 'event') await cache?.invalidate();
+        response.json({ data: result });
       },
     );
   }

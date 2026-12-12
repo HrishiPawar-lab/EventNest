@@ -3,6 +3,7 @@ import cors from 'cors';
 import { verifyWebhook } from '@clerk/express/webhooks';
 import { User } from './models/User.js';
 import { ApiError } from './apiError.js';
+import { createPublicEventCache } from './cache/publicEvents.js';
 import { createVenueRouter } from './features/venues/routes.js';
 import { createWishlistRouter } from './features/wishlist/routes.js';
 import { createReservationRouter } from './features/reservations/routes.js';
@@ -49,8 +50,10 @@ export function createApp({
   paymentGateway,
   paymentService,
   readAuth,
+  redisClient,
 } = {}) {
   const app = express();
+  const eventCache = createPublicEventCache(redisClient);
   app.disable('x-powered-by');
   if (frontendOrigin)
     app.use(
@@ -126,13 +129,16 @@ export function createApp({
     response.status(200).json({ status: 'ok' });
   });
 
-  app.use('/api/events', createPublicEventRouter({ eventService }));
+  app.use(
+    '/api/events',
+    createPublicEventRouter({ eventService, cache: eventCache }),
+  );
 
   if (clerkSessionMiddleware) app.use(clerkSessionMiddleware);
   app.use(express.json({ limit: '100kb' }));
   app.use(
     '/api/venues',
-    createVenueRouter({ userModel, venueService, readAuth }),
+    createVenueRouter({ userModel, venueService, readAuth, cache: eventCache }),
   );
   app.use(
     '/api/wishlist',
@@ -166,7 +172,12 @@ export function createApp({
   );
   app.use(
     '/api/organizer/events',
-    createOrganizerEventRouter({ userModel, readAuth, eventService }),
+    createOrganizerEventRouter({
+      userModel,
+      readAuth,
+      eventService,
+      cache: eventCache,
+    }),
   );
   app.use(
     '/api/organizer/events',
@@ -183,6 +194,7 @@ export function createApp({
       readAuth,
       mediaService:
         mediaService ?? createMediaService({ configured: mediaConfigured }),
+      cache: eventCache,
     }),
   );
 

@@ -16,7 +16,12 @@ async function start() {
         server.close((error) => (error ? reject(error) : resolve()));
       });
     } finally {
-      await Promise.all([mongoose.disconnect(), server.redisClient?.quit()]);
+      const redisClient = server.redisClient;
+      const closeRedis =
+        redisClient?.status === 'ready'
+          ? redisClient.quit()
+          : redisClient?.disconnect();
+      await Promise.all([mongoose.disconnect(), closeRedis]);
     }
   }
 

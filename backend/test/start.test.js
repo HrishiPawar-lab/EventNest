@@ -149,29 +149,38 @@ test('connects configured Redis before listening and closes it on startup failur
   }
 });
 
-test('closes MongoDB when Redis cannot connect', async () => {
+test('starts without cache when configured Redis cannot connect', async () => {
   const calls = [];
-  await assert.rejects(
-    startServer(
-      {
-        port: 0,
-        mongodbUri: 'mongodb://unused',
-        redis: { url: 'redis://localhost:6379' },
+  const server = await startServer(
+    {
+      port: 0,
+      mongodbUri: 'mongodb://unused',
+      redis: { url: 'redis://localhost:6379' },
+    },
+    {
+      connect: async () => calls.push('mongo connect'),
+      connectRedis: async () => {
+        calls.push('redis connect');
+        throw new Error('Redis could not be reached');
       },
-      {
-        connect: async () => calls.push('mongo connect'),
-        connectRedis: async () => {
-          calls.push('redis connect');
-          throw new Error('Redis could not be reached');
-        },
-        disconnect: async () => calls.push('mongo disconnect'),
+      startExpiryWorker: () => () => {},
+      logger: {
+        warn: (message) => calls.push(message),
       },
-    ),
-    /Redis could not be reached/,
+    },
   );
-  assert.deepEqual(calls, [
-    'mongo connect',
-    'redis connect',
-    'mongo disconnect',
-  ]);
+  try {
+    assert.equal(server.redisClient, undefined);
+    assert.deepEqual(calls, [
+      'mongo connect',
+      'redis connect',
+      'EventNest Redis unavailable; continuing without cache.',
+    ]);
+    const response = await fetch(
+      `http://127.0.0.1:${server.address().port}/health`,
+    );
+    assert.equal(response.status, 200);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
 });

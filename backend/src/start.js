@@ -16,6 +16,7 @@ export async function startServer(
     makeClerkMiddleware = clerkMiddleware,
     configureMedia = configureCloudinary,
     startExpiryWorker = startReservationExpiryWorker,
+    logger = console,
   } = {},
 ) {
   if (config.cloudinary) configureMedia(config.cloudinary);
@@ -23,7 +24,13 @@ export async function startServer(
 
   let redisClient;
   try {
-    if (config.redis) redisClient = await connectRedis(config.redis);
+    if (config.redis) {
+      try {
+        redisClient = await connectRedis(config.redis, logger);
+      } catch {
+        logger.warn('EventNest Redis unavailable; continuing without cache.');
+      }
+    }
     return await new Promise((resolve, reject) => {
       const clerkClient = config.clerk?.secretKey
         ? createClerkClient({ secretKey: config.clerk.secretKey })
@@ -40,6 +47,7 @@ export async function startServer(
           : undefined,
         mediaConfigured: Boolean(config.cloudinary),
         razorpayConfig: config.razorpay,
+        redisClient,
       }).listen(config.port);
       const onError = (error) => {
         server.off('listening', onListening);

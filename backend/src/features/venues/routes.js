@@ -10,6 +10,7 @@ export function createVenueRouter({
   userModel = User,
   readAuth,
   venueService = createVenueService(),
+  cache,
 } = {}) {
   const router = Router();
   router.use(
@@ -25,6 +26,7 @@ export function createVenueRouter({
       request.eventNestUser._id,
       parseVenueBody(request.body),
     );
+    await cache?.invalidate();
     response.status(201).json({ data: venue });
   });
   router.get('/', async (request, response) => {
@@ -54,6 +56,7 @@ export function createVenueRouter({
       request.params.venueId,
       parseVenueBody(request.body, { partial: true }),
     );
+    await cache?.invalidate();
     response.json({ data: venue });
   });
   router.delete('/:venueId', async (request, response) => {
@@ -61,6 +64,7 @@ export function createVenueRouter({
       request.eventNestUser._id,
       request.params.venueId,
     );
+    await cache?.invalidate();
     response.status(204).end();
   });
   return router;

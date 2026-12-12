@@ -24,22 +24,35 @@ function sendList(response, result) {
 
 export function createPublicEventRouter({
   eventService = createEventService(),
+  cache,
 } = {}) {
   const router = Router();
   router.get('/', async (request, response) => {
+    const query = parsePublicEventQuery(request.query);
     sendList(
       response,
-      await eventService.listPublic(parsePublicEventQuery(request.query)),
+      cache
+        ? await cache.read('list', query, () => eventService.listPublic(query))
+        : await eventService.listPublic(query),
     );
   });
   router.get('/nearby', async (request, response) => {
+    const query = parseNearbyEventQuery(request.query);
     response.json({
-      data: await eventService.listNearby(parseNearbyEventQuery(request.query)),
+      data: cache
+        ? await cache.read('nearby', query, () =>
+            eventService.listNearby(query),
+          )
+        : await eventService.listNearby(query),
     });
   });
   router.get('/:eventId', async (request, response) => {
     response.json({
-      data: await eventService.getPublic(request.params.eventId),
+      data: cache
+        ? await cache.read('detail', request.params.eventId, () =>
+            eventService.getPublic(request.params.eventId),
+          )
+        : await eventService.getPublic(request.params.eventId),
     });
   });
   return router;
@@ -49,6 +62,7 @@ export function createOrganizerEventRouter({
   userModel = User,
   readAuth,
   eventService = createEventService(),
+  cache,
 } = {}) {
   const router = Router();
   router.use(
@@ -64,6 +78,7 @@ export function createOrganizerEventRouter({
       request.eventNestUser._id,
       parseEventBody(request.body),
     );
+    await cache?.invalidate();
     response.status(201).json({ data: event });
   });
   router.get('/', async (request, response) => {
@@ -82,31 +97,31 @@ export function createOrganizerEventRouter({
     });
   });
   router.patch('/:eventId', async (request, response) => {
-    response.json({
-      data: await eventService.update(
-        request.eventNestUser._id,
-        request.params.eventId,
-        parseEventBody(request.body, { partial: true }),
-      ),
-    });
+    const event = await eventService.update(
+      request.eventNestUser._id,
+      request.params.eventId,
+      parseEventBody(request.body, { partial: true }),
+    );
+    await cache?.invalidate();
+    response.json({ data: event });
   });
   router.post('/:eventId/publish', async (request, response) => {
     assertEmptyTransitionRequest(request.body, request.query);
-    response.json({
-      data: await eventService.publish(
-        request.eventNestUser._id,
-        request.params.eventId,
-      ),
-    });
+    const event = await eventService.publish(
+      request.eventNestUser._id,
+      request.params.eventId,
+    );
+    await cache?.invalidate();
+    response.json({ data: event });
   });
   router.post('/:eventId/cancel', async (request, response) => {
     assertEmptyTransitionRequest(request.body, request.query);
-    response.json({
-      data: await eventService.cancel(
-        request.eventNestUser._id,
-        request.params.eventId,
-      ),
-    });
+    const event = await eventService.cancel(
+      request.eventNestUser._id,
+      request.params.eventId,
+    );
+    await cache?.invalidate();
+    response.json({ data: event });
   });
   return router;
 }
