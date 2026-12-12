@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { Scanner } from '@yudiel/react-qr-scanner'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
-import { LuShieldCheck } from 'react-icons/lu'
+import { LuScanLine, LuShieldCheck } from 'react-icons/lu'
 import { z } from 'zod'
 import { useSearchParams } from 'react-router-dom'
 import { Button } from '../../components/ui/button'
@@ -20,6 +21,9 @@ export function CheckInPage() {
   const events = useOrganizerEvents()
   const checkIn = useCheckIn()
   const [selectedEvent, setSelectedEvent] = useState('')
+  const [cameraOpen, setCameraOpen] = useState(false)
+  const [scanError, setScanError] = useState('')
+  const scanInProgress = useRef(false)
   const [params] = useSearchParams()
   const requestedEvent = params.get('eventId')
   const eventId =
@@ -34,10 +38,29 @@ export function CheckInPage() {
     formState: { errors },
   } = useForm<ScanValues>({ resolver: zodResolver(scanSchema), defaultValues: { token: '' } })
 
-  const submit = handleSubmit(({ token }) => {
-    if (!eventId) return
-    checkIn.mutate({ eventId, token }, { onSuccess: () => reset() })
-  })
+  function checkInToken(token: string) {
+    if (!eventId || scanInProgress.current) return
+    const parsed = scanSchema.safeParse({ token })
+    if (!parsed.success) {
+      setCameraOpen(false)
+      setScanError('This QR code does not contain a complete ticket credential.')
+      return
+    }
+    scanInProgress.current = true
+    setCameraOpen(false)
+    setScanError('')
+    checkIn.mutate(
+      { eventId, token: parsed.data.token },
+      {
+        onSuccess: () => reset(),
+        onSettled: () => {
+          scanInProgress.current = false
+        },
+      },
+    )
+  }
+
+  const submit = handleSubmit(({ token }) => checkInToken(token))
 
   return (
     <OrganizerShell preview={false}>
@@ -71,8 +94,8 @@ export function CheckInPage() {
             <section className="rounded-xl border border-stone-200 bg-white p-6">
               <h2 className="text-xl font-semibold">Scan a ticket</h2>
               <p className="mt-2 text-sm text-stone-600">
-                Choose your event, then scan with a keyboard-style QR reader or paste the ticket
-                credential. The server decides if entry is valid.
+                Choose your event, then use the camera, a keyboard-style QR reader, or paste the
+                ticket credential. The server decides if entry is valid.
               </p>
               <label className="mt-6 block text-sm font-medium" htmlFor="checkin-event">
                 Event
@@ -81,7 +104,10 @@ export function CheckInPage() {
                 id="checkin-event"
                 label="Event"
                 value={eventId}
+                disabled={checkIn.isPending}
                 onValueChange={(value) => {
+                  setCameraOpen(false)
+                  setScanError('')
                   setSelectedEvent(value)
                   checkIn.reset()
                   reset()
@@ -92,6 +118,44 @@ export function CheckInPage() {
                 }))}
                 className="mt-2 h-10"
               />
+              <div className="mt-6">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={checkIn.isPending}
+                  onClick={() => {
+                    setScanError('')
+                    checkIn.reset()
+                    setCameraOpen((open) => !open)
+                  }}
+                >
+                  <LuScanLine aria-hidden="true" />
+                  {cameraOpen ? 'Close camera' : 'Open camera to scan'}
+                </Button>
+                {cameraOpen && (
+                  <div className="mt-4 overflow-hidden rounded-lg border border-stone-300">
+                    <Scanner
+                      formats={['qr_code']}
+                      constraints={{ facingMode: 'environment' }}
+                      onScan={(codes) => {
+                        const token = codes.find((code) => code.rawValue)?.rawValue
+                        if (token) checkInToken(token)
+                      }}
+                      onError={() => {
+                        setCameraOpen(false)
+                        setScanError(
+                          'Camera access failed. Allow camera access on HTTPS or use a QR reader or the credential field.',
+                        )
+                      }}
+                    />
+                  </div>
+                )}
+                {scanError && (
+                  <p role="alert" className="mt-3 text-sm text-red-700">
+                    {scanError}
+                  </p>
+                )}
+              </div>
               <form onSubmit={(event) => void submit(event)} className="mt-6">
                 <label htmlFor="checkin-token" className="text-sm font-medium">
                   QR credential

@@ -56,7 +56,7 @@ ODM                       Mongoose
 Authentication            Clerk
 Payments                  Razorpay
 QR generation             qrcode.js
-QR scanning               react-qr-scanner
+QR scanning               @yudiel/react-qr-scanner
 Email delivery            SendGrid through Nodemailer
 Media storage             Cloudinary
 Real-time communication   Socket.IO
