@@ -7,6 +7,7 @@ import { CheckInPage } from './CheckInPage'
 
 vi.mock('@clerk/react', () => ({
   useAuth: () => ({ getToken: async () => 'organizer-token' }),
+  useUser: () => ({ user: { id: 'organizer-clerk-id' } }),
 }))
 
 const token = 'opaque-credential-value-from-qr'

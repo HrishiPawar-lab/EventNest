@@ -6,6 +6,7 @@ import { createEventService } from './service.js';
 import {
   assertEmptyTransitionRequest,
   parseEventBody,
+  parseNearbyEventQuery,
   parseOrganizerEventQuery,
   parsePublicEventQuery,
 } from './validation.js';
@@ -30,6 +31,11 @@ export function createPublicEventRouter({
       response,
       await eventService.listPublic(parsePublicEventQuery(request.query)),
     );
+  });
+  router.get('/nearby', async (request, response) => {
+    response.json({
+      data: await eventService.listNearby(parseNearbyEventQuery(request.query)),
+    });
   });
   router.get('/:eventId', async (request, response) => {
     response.json({

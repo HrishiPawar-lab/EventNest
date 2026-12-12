@@ -6,10 +6,25 @@ import { useSearchParams } from 'react-router-dom'
 import { SiteShell } from '../../components/layout/SiteShell'
 import { Button } from '../../components/ui/button'
 import { EventGridSkeleton } from '../../components/ui/LoadingSkeleton'
+import { Select } from '../../components/ui/select'
 import { categories } from './catalog'
 import { useEvents } from './api'
 import { EventCard } from './EventCard'
 import { searchSchema, type SearchValues } from './searchSchema'
+
+const priceOptions = [
+  { value: '', label: 'Any price' },
+  { value: '500', label: 'Up to ₹500' },
+  { value: '1000', label: 'Up to ₹1,000' },
+  { value: '2000', label: 'Up to ₹2,000' },
+  { value: '5000', label: 'Up to ₹5,000' },
+  { value: '10000', label: 'Up to ₹10,000' },
+]
+
+const sortOptions = [
+  { value: 'date', label: 'Soonest' },
+  { value: 'price', label: 'Lowest price' },
+]
 
 export function ExplorePage({ searchResults = false }: { searchResults?: boolean }) {
   const [filtersOpen, setFiltersOpen] = useState(false)
@@ -175,19 +190,14 @@ export function ExplorePage({ searchResults = false }: { searchResults?: boolean
               <label htmlFor="price-filter" className="text-[15px] font-medium">
                 Maximum price
               </label>
-              <select
+              <Select
                 id="price-filter"
+                label="Maximum price"
                 value={maxPrice}
-                onChange={(event) => update('maxPrice', event.target.value)}
-                className="mt-3 h-10 w-full rounded-lg border border-stone-300 bg-white px-3 text-sm"
-              >
-                <option value="">Any price</option>
-                <option value="500">Up to ₹500</option>
-                <option value="1000">Up to ₹1,000</option>
-                <option value="2000">Up to ₹2,000</option>
-                <option value="5000">Up to ₹5,000</option>
-                <option value="10000">Up to ₹10,000</option>
-              </select>
+                onValueChange={(value) => update('maxPrice', value)}
+                options={priceOptions}
+                className="mt-3 h-10"
+              />
             </div>
           </aside>
           <div>
@@ -211,14 +221,13 @@ export function ExplorePage({ searchResults = false }: { searchResults?: boolean
               </p>
               <label className="flex shrink-0 items-center gap-2 text-sm text-stone-600">
                 Sort by
-                <select
+                <Select
+                  label="Sort by"
                   value={sort}
-                  onChange={(event) => update('sort', event.target.value)}
-                  className="h-9 rounded-lg border border-stone-300 bg-white px-2.5 text-sm font-medium text-ink"
-                >
-                  <option value="date">Soonest</option>
-                  <option value="price">Lowest price</option>
-                </select>
+                  onValueChange={(value) => update('sort', value)}
+                  options={sortOptions}
+                  className="h-9 w-36 font-medium"
+                />
               </label>
             </div>
             {events.isPending && <EventGridSkeleton />}

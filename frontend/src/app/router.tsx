@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { lazy, Suspense, useLayoutEffect } from 'react'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthComplete, RequireAuth } from '../features/auth/AuthRoutes'
 import { PageLoadingSkeleton } from '../components/ui/LoadingSkeleton'
 
@@ -140,53 +140,77 @@ const OrganizerAnalyticsPage = lazy(() =>
   })),
 )
 
+export function ScrollToTop() {
+  const { pathname } = useLocation()
+
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+
+  return null
+}
+
 export function AppRoutes() {
   return (
-    <Suspense fallback={<PageLoadingSkeleton />}>
-      <Routes>
-        <Route path="/" element={<DiscoverPage />} />
-        <Route path="/explore" element={<ExplorePage />} />
-        <Route path="/search" element={<ExplorePage searchResults />} />
-        <Route path="/events/:eventId" element={<EventDetailsPage />} />
-        <Route path="/booking/review/:eventId" element={<BookingReviewPage />} />
-        <Route path="/organizers/:slug" element={<PublicOrganizerPage />} />
-        <Route path="/sign-in/*" element={<AuthPage mode="sign-in" />} />
-        <Route path="/sign-up/*" element={<AuthPage mode="sign-up" />} />
-        <Route path="/verify-email" element={<EmailVerificationPage />} />
-        <Route path="/verify-phone" element={<Navigate to="/account" replace />} />
-        <Route element={<RequireAuth />}>
-          <Route path="/auth/complete" element={<AuthComplete />} />
-          <Route path="/checkout/:eventId" element={<CheckoutPage />} />
-          <Route path="/booking/confirmation/:eventId" element={<BookingConfirmationPage />} />
-          <Route path="/tickets" element={<MyTicketsPage />} />
-          <Route path="/tickets/:ticketId" element={<TicketDetailsPage />} />
-          <Route path="/wishlist" element={<WishlistPage />} />
-          <Route path="/account" element={<ProfilePage />} />
-          <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/settings" element={<AccountSettingsPage />} />
-          <Route path="/become-organizer" element={<BecomeOrganizerPage />} />
-          <Route path="/organizer/access-denied" element={<OrganizerAccessDeniedPage />} />
-          <Route path="/organizer/preview" element={<OrganizerDashboardPage />} />
-          <Route path="/organizer/events" element={<OrganizerLiveEventsPage />} />
-          <Route path="/organizer/events/new" element={<OrganizerLiveEventForm />} />
-          <Route path="/organizer/events/:eventId/edit" element={<OrganizerLiveEventForm />} />
-          <Route path="/organizer/events/:eventId" element={<OrganizerLiveEventDetailPage />} />
-          <Route path="/organizer/venues" element={<OrganizerLiveVenuesPage />} />
-          <Route path="/organizer/venues/new" element={<OrganizerLiveVenueForm />} />
-          <Route path="/organizer/venues/:venueId/edit" element={<OrganizerLiveVenueForm />} />
-          <Route path="/organizer/preview/events" element={<OrganizerEventsPage />} />
-          <Route path="/organizer/preview/events/new" element={<EventFormPage />} />
-          <Route path="/organizer/preview/events/:eventId/edit" element={<EventFormPage />} />
-          <Route path="/organizer/preview/events/:eventId" element={<EventManagementPage />} />
-          <Route path="/organizer/preview/venues" element={<VenueManagementPage />} />
-          <Route path="/organizer/preview/venues/new" element={<VenueFormPage />} />
-          <Route path="/organizer/preview/venues/:venueId/edit" element={<VenueFormPage />} />
-          <Route path="/organizer/preview/attendees" element={<AttendeeManagementPage />} />
-          <Route path="/organizer/preview/check-in" element={<CheckInPage />} />
-          <Route path="/organizer/preview/analytics" element={<OrganizerAnalyticsPage />} />
-        </Route>
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </Suspense>
+    <>
+      <ScrollToTop />
+      <Suspense fallback={<PageLoadingSkeleton />}>
+        <Routes>
+          <Route path="/" element={<DiscoverPage />} />
+          <Route path="/explore" element={<ExplorePage />} />
+          <Route path="/search" element={<ExplorePage searchResults />} />
+          <Route path="/events/:eventId" element={<EventDetailsPage />} />
+          <Route path="/booking/review/:eventId" element={<BookingReviewPage />} />
+          <Route path="/organizers/:slug" element={<PublicOrganizerPage />} />
+          <Route path="/sign-in/*" element={<AuthPage mode="sign-in" />} />
+          <Route path="/sign-up/*" element={<AuthPage mode="sign-up" />} />
+          <Route path="/verify-email" element={<EmailVerificationPage />} />
+          <Route path="/verify-phone" element={<Navigate to="/account" replace />} />
+          <Route element={<RequireAuth />}>
+            <Route path="/auth/complete" element={<AuthComplete />} />
+            <Route path="/checkout/:eventId" element={<CheckoutPage />} />
+            <Route path="/booking/confirmation/:eventId" element={<BookingConfirmationPage />} />
+            <Route path="/tickets" element={<MyTicketsPage />} />
+            <Route path="/tickets/:ticketId" element={<TicketDetailsPage />} />
+            <Route path="/wishlist" element={<WishlistPage />} />
+            <Route path="/account" element={<ProfilePage />} />
+            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/settings" element={<AccountSettingsPage />} />
+            <Route path="/become-organizer" element={<BecomeOrganizerPage />} />
+            <Route path="/organizer/access-denied" element={<OrganizerAccessDeniedPage />} />
+            <Route path="/organizer" element={<OrganizerDashboardPage />} />
+            <Route path="/organizer/preview" element={<Navigate to="/organizer" replace />} />
+            <Route path="/organizer/events" element={<OrganizerLiveEventsPage />} />
+            <Route path="/organizer/events/new" element={<OrganizerLiveEventForm />} />
+            <Route path="/organizer/events/:eventId/edit" element={<OrganizerLiveEventForm />} />
+            <Route path="/organizer/events/:eventId" element={<OrganizerLiveEventDetailPage />} />
+            <Route path="/organizer/venues" element={<OrganizerLiveVenuesPage />} />
+            <Route path="/organizer/venues/new" element={<OrganizerLiveVenueForm />} />
+            <Route path="/organizer/venues/:venueId/edit" element={<OrganizerLiveVenueForm />} />
+            <Route path="/organizer/check-in" element={<CheckInPage />} />
+            <Route path="/organizer/preview/events" element={<OrganizerEventsPage />} />
+            <Route
+              path="/organizer/preview/events/new"
+              element={<Navigate to="/organizer/events/new" replace />}
+            />
+            <Route path="/organizer/preview/events/:eventId/edit" element={<EventFormPage />} />
+            <Route path="/organizer/preview/events/:eventId" element={<EventManagementPage />} />
+            <Route path="/organizer/preview/venues" element={<VenueManagementPage />} />
+            <Route
+              path="/organizer/preview/venues/new"
+              element={<Navigate to="/organizer/venues/new" replace />}
+            />
+            <Route path="/organizer/preview/venues/:venueId/edit" element={<VenueFormPage />} />
+            <Route path="/organizer/preview/attendees" element={<AttendeeManagementPage />} />
+            <Route
+              path="/organizer/preview/check-in"
+              element={<Navigate to="/organizer/check-in" replace />}
+            />
+            <Route path="/organizer/preview/analytics" element={<OrganizerAnalyticsPage />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
+    </>
   )
 }

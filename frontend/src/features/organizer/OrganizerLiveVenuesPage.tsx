@@ -1,12 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { LuArrowLeft, LuMapPin, LuPlus } from 'react-icons/lu'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { z } from 'zod'
 import { Button } from '../../components/ui/button'
 import { Input } from '../../components/ui/input'
 import { DetailSkeleton, ListSkeleton } from '../../components/ui/LoadingSkeleton'
+import { Select } from '../../components/ui/select'
 import { ApiRequestError } from '../../lib/api'
 import {
   useOwnedVenue,
@@ -16,6 +17,7 @@ import {
   type VenueInput,
 } from './api'
 import { OrganizerHeading, OrganizerShell } from './OrganizerShell'
+import { VenueMapPicker } from './VenueMapPicker'
 
 const venueSchema = z.object({
   name: z.string().trim().min(3, 'Enter at least three characters').max(100),
@@ -27,22 +29,6 @@ const venueSchema = z.object({
   state: z.string().trim(),
   country: z.string().trim().min(1, 'Enter a country'),
   postalCode: z.string().trim(),
-  longitude: z
-    .string()
-    .trim()
-    .min(1, 'Enter a longitude')
-    .refine(
-      (value) => Number.isFinite(Number(value)) && Number(value) >= -180 && Number(value) <= 180,
-      'Longitude must be between -180 and 180',
-    ),
-  latitude: z
-    .string()
-    .trim()
-    .min(1, 'Enter a latitude')
-    .refine(
-      (value) => Number.isFinite(Number(value)) && Number(value) >= -90 && Number(value) <= 90,
-      'Latitude must be between -90 and 90',
-    ),
 })
 type VenueValues = z.infer<typeof venueSchema>
 
@@ -56,8 +42,6 @@ const defaults: VenueValues = {
   state: '',
   country: 'India',
   postalCode: '',
-  longitude: '',
-  latitude: '',
 }
 
 function valuesFromVenue(venue: OrganizerVenue): VenueValues {
@@ -71,8 +55,6 @@ function valuesFromVenue(venue: OrganizerVenue): VenueValues {
     state: venue.address.state ?? '',
     country: venue.address.country,
     postalCode: venue.address.postalCode ?? '',
-    longitude: String(venue.location.coordinates[0]),
-    latitude: String(venue.location.coordinates[1]),
   }
 }
 
@@ -214,19 +196,29 @@ export function OrganizerLiveVenueForm() {
   const management = useVenueManagement()
   const navigate = useNavigate()
   const [error, setError] = useState('')
+  const [coordinates, setCoordinates] = useState<[number, number] | null>(null)
+  const [locationError, setLocationError] = useState('')
   const {
     register,
     handleSubmit,
+    control,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<VenueValues>({ resolver: zodResolver(venueSchema), defaultValues: defaults })
 
   useEffect(() => {
-    if (venue.data) reset(valuesFromVenue(venue.data))
+    if (venue.data) {
+      reset(valuesFromVenue(venue.data))
+      setCoordinates(venue.data.location.coordinates)
+    }
   }, [venue.data, reset])
 
   async function submit(values: VenueValues) {
     setError('')
+    if (!coordinates) {
+      setLocationError('Place a pin at the venue before saving.')
+      return
+    }
     const input: VenueInput = {
       name: values.name,
       type: values.type,
@@ -239,7 +231,7 @@ export function OrganizerLiveVenueForm() {
         country: values.country,
         postalCode: values.postalCode,
       },
-      location: { type: 'Point', coordinates: [Number(values.longitude), Number(values.latitude)] },
+      location: { type: 'Point', coordinates },
     }
     try {
       await (venueId
@@ -289,16 +281,24 @@ export function OrganizerLiveVenueForm() {
                 <Input {...register('name')} />
               </FormField>
               <FormField label="Venue type" error={errors.type?.message}>
-                <select
-                  {...register('type')}
-                  className="h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-sm"
-                >
-                  {venueSchema.shape.type.options.map((type) => (
-                    <option key={type} value={type}>
-                      {type[0].toUpperCase() + type.slice(1)}
-                    </option>
-                  ))}
-                </select>
+                <Controller
+                  control={control}
+                  name="type"
+                  render={({ field }) => (
+                    <Select
+                      ref={field.ref}
+                      label="Venue type"
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      onBlur={field.onBlur}
+                      invalid={Boolean(errors.type)}
+                      options={venueSchema.shape.type.options.map((type) => ({
+                        value: type,
+                        label: type[0].toUpperCase() + type.slice(1),
+                      }))}
+                    />
+                  )}
+                />
               </FormField>
               <FormField label="Capacity" error={errors.capacity?.message}>
                 <Input type="number" min="1" {...register('capacity')} />
@@ -318,31 +318,19 @@ export function OrganizerLiveVenueForm() {
               <FormField label="Postal code" error={errors.postalCode?.message}>
                 <Input {...register('postalCode')} />
               </FormField>
-              <FormField label="Longitude" error={errors.longitude?.message}>
-                <Input
-                  type="number"
-                  step="any"
-                  min="-180"
-                  max="180"
-                  placeholder="72.8777"
-                  {...register('longitude')}
-                />
-              </FormField>
-              <FormField label="Latitude" error={errors.latitude?.message}>
-                <Input
-                  type="number"
-                  step="any"
-                  min="-90"
-                  max="90"
-                  placeholder="19.0760"
-                  {...register('latitude')}
-                />
-              </FormField>
             </div>
-            <p className="text-xs text-stone-500">
-              Use the venue’s map coordinates in longitude, latitude order. These coordinates place
-              the venue on event maps.
-            </p>
+            <VenueMapPicker
+              coordinates={coordinates}
+              onChange={(position) => {
+                setCoordinates(position)
+                setLocationError('')
+              }}
+            />
+            {locationError && (
+              <p role="alert" className="text-sm text-red-700">
+                {locationError}
+              </p>
+            )}
             <FormField label="Description" error={errors.description?.message}>
               <textarea
                 {...register('description')}

@@ -1,6 +1,6 @@
 # EventNest frontend
 
-React, TypeScript, Vite, Tailwind CSS, TanStack Query, and Clerk power the EventNest interface. Public discovery, attendee booking, tickets, wishlist, QR check-in, and organizer event management use the backend API. Some organizer dashboard, venue, attendee, and analytics screens remain labeled previews with sample data.
+React, TypeScript, Vite, Tailwind CSS, TanStack Query, and Clerk power the EventNest interface. Public discovery, attendee booking, tickets, wishlist, QR check-in, and organizer event management use the backend API. The organizer overview, event management, and venue management use live data. Legacy attendee and analytics preview screens remain labeled as sample data.
 
 ## Local setup
 
@@ -18,9 +18,11 @@ The Clerk instance must enable email/password sign-in, Google OAuth, and email v
 - Clerk and account: `/sign-in`, `/sign-up`, `/verify-email`, `/profile`, `/settings`. Old `/verify-phone` links redirect to the account.
 - Protected attendee: `/checkout/:eventId`, `/booking/confirmation/:eventId`, `/tickets`, `/tickets/:ticketId`, `/wishlist`. Checkout creates a reservation and Razorpay order; ticket issuance and QR status come from backend verification.
 - Live organizer events: `/organizer/events`, `/organizer/events/new`, `/organizer/events/:eventId`, `/organizer/events/:eventId/edit`. These use the organizer and venue APIs. Creation saves a draft at an owned venue; draft edits, cover uploads, publishing, and eligible cancellation call the backend. Published events cannot be edited under the current backend policy. Cancellation is not permanent deletion.
-- Organizer previews: `/organizer/preview/*` for illustrative dashboard, event, venue, attendee, and analytics screens. Preview forms do not save data. The QR check-in screen uses the live check-in API and is marked separately.
+- Live organizer overview, venues, and check-in: `/organizer`, `/organizer/venues`, `/organizer/venues/new`, and `/organizer/check-in`. Venue creation uses a map pin or an explicit current-location request; organizers do not type coordinates. Check-in validates ticket credentials through the backend. Legacy `/organizer/preview/*` pages remain for illustrative screens, but preview create routes redirect to the live forms.
 
-Guests can browse and select ticket quantity. The event ID and quantity survive the Clerk sign-in redirect. The live organizer event form can select from the first 100 owned venues returned by the venue API. Venue creation still uses a preview form, so an organizer with no venue needs a connected venue-management UI before they can create an event from the browser.
+Guests can browse and select ticket quantity. The event ID and quantity survive the Clerk sign-in redirect. The home page requests browser location and displays upcoming published events within 100 km using venue coordinates. Denying browser location leaves ordinary event discovery available. EventNest does not add attendee coordinates to the user profile. The live organizer event form can select from the first 100 owned venues returned by the venue API.
+
+Venue map tiles come from OpenStreetMap with visible attribution. Tile service availability and usage terms should be reviewed before a larger production rollout.
 
 ## Verification and limitations
 

@@ -62,6 +62,12 @@ function renderRoute(path: string) {
   )
 }
 
+async function chooseVenue() {
+  const user = userEvent.setup()
+  await user.click(await screen.findByRole('combobox', { name: 'Venue' }))
+  await user.click(await screen.findByRole('option', { name: /Harbour Arena/ }))
+}
+
 function installApi(initialStatus: typeof draft.status = 'draft', coverFailsOnce = false) {
   let status = initialStatus
   let coverFailed = false
@@ -123,10 +129,10 @@ describe('live organizer event management', () => {
   it('shows field and venue-capacity errors while editing, before submit', async () => {
     const requests = installApi()
     renderRoute('/organizer/events/new')
-    await screen.findByRole('option', { name: /Harbour Arena/ })
+    await screen.findByRole('combobox', { name: 'Venue' })
     fireEvent.change(screen.getByLabelText('Event name'), { target: { value: 'No' } })
     expect(await screen.findByText('Enter at least three characters')).toBeTruthy()
-    fireEvent.change(screen.getByLabelText('Venue'), { target: { value: venueId } })
+    await chooseVenue()
     fireEvent.change(screen.getByLabelText('Capacity'), { target: { value: '501' } })
     expect(await screen.findByText(/Capacity cannot exceed this venue's limit of 500/)).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Create draft' }).hasAttribute('disabled')).toBe(true)
@@ -158,9 +164,9 @@ describe('live organizer event management', () => {
   it('creates a draft using a real owned venue and exact backend fields', async () => {
     const requests = installApi()
     renderRoute('/organizer/events/new')
-    await screen.findByRole('option', { name: /Harbour Arena/ })
+    await screen.findByRole('combobox', { name: 'Venue' })
     fireEvent.change(screen.getByLabelText('Event name'), { target: { value: 'New Music Night' } })
-    fireEvent.change(screen.getByLabelText('Venue'), { target: { value: venueId } })
+    await chooseVenue()
     fireEvent.change(screen.getByLabelText('Category'), { target: { value: 'Music' } })
     fireEvent.change(screen.getByLabelText('Starts (your local time)'), {
       target: { value: '2027-02-20T18:00' },
@@ -186,9 +192,9 @@ describe('live organizer event management', () => {
   it('retries a failed cover upload without creating a duplicate event', async () => {
     const requests = installApi('draft', true)
     renderRoute('/organizer/events/new')
-    await screen.findByRole('option', { name: /Harbour Arena/ })
+    await screen.findByRole('combobox', { name: 'Venue' })
     fireEvent.change(screen.getByLabelText('Event name'), { target: { value: 'New Music Night' } })
-    fireEvent.change(screen.getByLabelText('Venue'), { target: { value: venueId } })
+    await chooseVenue()
     fireEvent.change(screen.getByLabelText('Starts (your local time)'), {
       target: { value: '2027-02-20T18:00' },
     })
@@ -243,6 +249,14 @@ describe('live organizer event management', () => {
       await screen.findByText('Only draft events can be edited under the current event policy.'),
     ).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Save draft' })).toBeNull()
+  })
+
+  it('links a published event to its check-in screen', async () => {
+    installApi('published')
+    renderRoute(`/organizer/events/${eventId}`)
+    expect(
+      (await screen.findByRole('link', { name: 'Check in guests' })).getAttribute('href'),
+    ).toBe(`/organizer/check-in?eventId=${eventId}`)
   })
 
   it('publishes a draft through the backend and refreshes its status', async () => {

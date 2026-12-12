@@ -18,6 +18,32 @@ const links = [
   { to: '/tickets', label: 'My Tickets' },
 ]
 
+const footerGroups = [
+  {
+    title: 'Discover',
+    links: [
+      { to: '/explore', label: 'All events' },
+      { to: '/search', label: 'Search the catalog' },
+      { to: '/wishlist', label: 'Saved events' },
+    ],
+  },
+  {
+    title: 'Organize',
+    links: [
+      { to: '/become-organizer', label: 'Host an event' },
+      { to: '/organizer/events', label: 'Organizer workspace' },
+    ],
+  },
+  {
+    title: 'Your account',
+    links: [
+      { to: '/tickets', label: 'Your tickets' },
+      { to: '/profile', label: 'Your profile' },
+      { to: '/settings', label: 'Account settings' },
+    ],
+  },
+]
+
 export function Brand({ light = false }: { light?: boolean }) {
   return (
     <Link
@@ -106,12 +132,12 @@ export function SiteShell({
                 </NavLink>
               ))}
             </nav>
-            <Suspense
-              fallback={<div aria-hidden="true" className="hidden h-10 w-[145px] xl:block" />}
-            >
-              <HeaderSearch />
-            </Suspense>
-            <div className="hidden items-center gap-3 lg:flex">
+            <div className="hidden items-center gap-2 lg:flex">
+              <Suspense
+                fallback={<div aria-hidden="true" className="hidden h-10 w-[145px] xl:block" />}
+              >
+                <HeaderSearch />
+              </Suspense>
               {isLoaded && isSignedIn ? (
                 <details
                   className="group relative"
@@ -210,10 +236,44 @@ export function SiteShell({
         </div>
       </header>
       {children}
-      <footer className="border-t border-stone-200 bg-[#090b0e]">
-        <div className="mx-auto flex max-w-[1440px] flex-col justify-between gap-3 px-4 py-7 text-sm text-stone-500 sm:flex-row sm:px-6 lg:px-8">
-          <Brand />
-          <p>Good things happen together. © {new Date().getFullYear()} EventNest.</p>
+      <footer className="bg-[#11151b]">
+        <div className="mx-auto max-w-[1440px] px-4 pb-7 pt-14 sm:px-6 sm:pt-16 lg:px-8">
+          <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] lg:gap-10">
+            <div className="max-w-sm">
+              <Brand />
+              <h2 className="mt-5 text-2xl font-semibold tracking-tight">Make your next plan.</h2>
+              <p className="mt-3 text-sm leading-6 text-stone-500">
+                Discover events, save your favorites, and keep every ticket in one place.
+              </p>
+              <Link
+                to="/explore"
+                className="mt-6 inline-flex rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-paper hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              >
+                Discover events
+              </Link>
+            </div>
+            {footerGroups.map((group) => (
+              <nav key={group.title} aria-label={`${group.title} footer links`}>
+                <h2 className="text-sm font-semibold text-ink">{group.title}</h2>
+                <ul className="mt-5 space-y-3">
+                  {group.links.map((link) => (
+                    <li key={link.to}>
+                      <Link
+                        to={link.to}
+                        className="text-sm text-stone-500 hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
+          </div>
+          <div className="mt-14 flex flex-col justify-between gap-2 border-t border-white/10 pt-6 text-xs text-stone-400 sm:flex-row">
+            <p>© {new Date().getFullYear()} EventNest</p>
+            <p>Discover events. Make plans. Show up.</p>
+          </div>
         </div>
       </footer>
     </div>

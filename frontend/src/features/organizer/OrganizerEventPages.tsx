@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import {
   LuArrowRight,
   LuCalendarDays,
@@ -14,6 +14,7 @@ import { Link, useParams } from 'react-router-dom'
 import { z } from 'zod'
 import { Button } from '../../components/ui/button'
 import { Input } from '../../components/ui/input'
+import { Select } from '../../components/ui/select'
 import { eventById, eventDate, formatPrice, sampleEvents } from '../events/catalog'
 import { OrganizerHeading, OrganizerShell } from './OrganizerShell'
 
@@ -100,6 +101,7 @@ export function EventFormPage() {
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors },
   } = useForm<EventValues>({
     resolver: zodResolver(eventSchema),
@@ -153,15 +155,26 @@ export function EventFormPage() {
               <h2 className="text-lg font-semibold">When and where</h2>
               <div className="mt-5 grid gap-5 sm:grid-cols-2">
                 <Field label="Venue" error={errors.venue?.message}>
-                  <select
-                    {...register('venue')}
-                    className="h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-sm"
-                  >
-                    <option value="">Select a venue</option>
-                    <option>The Forum</option>
-                    <option>Harbour Arena</option>
-                    <option>Old Mill Grounds</option>
-                  </select>
+                  <Controller
+                    control={control}
+                    name="venue"
+                    render={({ field }) => (
+                      <Select
+                        ref={field.ref}
+                        label="Venue"
+                        value={field.value}
+                        onValueChange={field.onChange}
+                        onBlur={field.onBlur}
+                        invalid={Boolean(errors.venue)}
+                        options={[
+                          { value: '', label: 'Select a venue' },
+                          { value: 'The Forum', label: 'The Forum' },
+                          { value: 'Harbour Arena', label: 'Harbour Arena' },
+                          { value: 'Old Mill Grounds', label: 'Old Mill Grounds' },
+                        ]}
+                      />
+                    )}
+                  />
                 </Field>
                 <Field label="Date" error={errors.date?.message}>
                   <Input type="date" {...register('date')} />

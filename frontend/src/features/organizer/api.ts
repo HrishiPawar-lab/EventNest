@@ -45,7 +45,7 @@ export type EventInput = Pick<
 
 export const organizerKeys = {
   all: ['organizer'] as const,
-  events: ['organizer', 'events'] as const,
+  events: (userId: string) => ['organizer', userId, 'published-events'] as const,
   eventList: (userId: string, page: number) => ['organizer', userId, 'event-list', page] as const,
   eventDetail: (userId: string, id: string) => ['organizer', userId, 'event', id] as const,
   venues: (userId: string) => ['organizer', userId, 'venues'] as const,
@@ -159,6 +159,7 @@ export function useEventManagement() {
   const { user } = useUser()
   const refresh = (id?: string) => {
     cache.invalidateQueries({ queryKey: ['organizer', user?.id] })
+    cache.invalidateQueries({ queryKey: organizerKeys.events(user?.id ?? '') })
     cache.invalidateQueries({ queryKey: ['events'] })
     if (id) cache.invalidateQueries({ queryKey: organizerKeys.eventDetail(user?.id ?? '', id) })
   }
@@ -202,10 +203,12 @@ export function useEventManagement() {
 
 export function useOrganizerEvents() {
   const api = usePrivateApiPage()
+  const { user } = useUser()
   return useQuery({
-    queryKey: organizerKeys.events,
+    queryKey: organizerKeys.events(user?.id ?? ''),
     queryFn: ({ signal }) =>
       api<OrganizerEvent>('/api/organizer/events?status=published&limit=100', signal),
+    enabled: Boolean(user?.id),
     staleTime: 30_000,
   })
 }

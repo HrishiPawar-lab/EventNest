@@ -6,7 +6,10 @@ import { EventGridSkeleton } from '../../components/ui/LoadingSkeleton'
 import { EventAurora } from '../../components/effects/EventAurora'
 import { type Event } from './catalog'
 import { useEvents } from './api'
+import { CategoryBento } from './CategoryBento'
+import { CategorySpotlight } from './CategorySpotlight'
 import { EventCard } from './EventCard'
+import { NearbyEvents } from './NearbyEvents'
 
 function EventRail({ events }: { events: Event[] }) {
   return (
@@ -106,6 +109,17 @@ export function DiscoverPage() {
           </Link>
         </section>
 
+        <NearbyEvents />
+
+        <CategorySpotlight
+          category="Music"
+          title="The best nights sound better live."
+          description="From intimate sets to full rooms singing along, find a show that stays with you."
+          image="/images/concert.jpg"
+        />
+
+        <CategoryBento />
+
         <section className="bg-white">
           <div className="mx-auto grid max-w-[1440px] gap-6 px-4 py-14 sm:px-6 sm:py-16 lg:grid-cols-[1fr_auto] lg:items-center lg:px-8">
             <div>
@@ -127,6 +141,14 @@ export function DiscoverPage() {
             </Button>
           </div>
         </section>
+
+        <CategorySpotlight
+          category="Food"
+          title="Follow your appetite."
+          description="Meet the cooks, tastes, and places that make a day out worth sharing."
+          image="/images/food.jpg"
+          imageFirst
+        />
 
         {(more.length > 0 || events.isPending) && (
           <section className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 sm:py-16 lg:px-8">

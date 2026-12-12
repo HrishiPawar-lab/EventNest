@@ -1,11 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { LuArrowRight, LuMapPin, LuPlus } from 'react-icons/lu'
 import { Link, useParams } from 'react-router-dom'
 import { z } from 'zod'
 import { Button } from '../../components/ui/button'
 import { Input } from '../../components/ui/input'
+import { Select } from '../../components/ui/select'
 import { OrganizerHeading, OrganizerShell } from './OrganizerShell'
 
 const venues = [
@@ -104,6 +105,7 @@ export function VenueFormPage() {
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors },
   } = useForm<VenueValues>({
     resolver: zodResolver(venueSchema),
@@ -150,16 +152,24 @@ export function VenueFormPage() {
               </label>
               <label className="block">
                 <span className="mb-2 block text-sm font-medium">Venue type</span>
-                <select
-                  {...register('type')}
-                  className="h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-sm"
-                >
-                  {venueSchema.shape.type.options.map((type) => (
-                    <option key={type} value={type}>
-                      {type[0].toUpperCase() + type.slice(1)}
-                    </option>
-                  ))}
-                </select>
+                <Controller
+                  control={control}
+                  name="type"
+                  render={({ field }) => (
+                    <Select
+                      ref={field.ref}
+                      label="Venue type"
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      onBlur={field.onBlur}
+                      invalid={Boolean(errors.type)}
+                      options={venueSchema.shape.type.options.map((type) => ({
+                        value: type,
+                        label: type[0].toUpperCase() + type.slice(1),
+                      }))}
+                    />
+                  )}
+                />
               </label>
               <label className="block">
                 <span className="mb-2 block text-sm font-medium">Capacity</span>

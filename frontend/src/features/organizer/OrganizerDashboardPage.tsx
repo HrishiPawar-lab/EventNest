@@ -1,124 +1,125 @@
-import { LuArrowRight, LuCalendarDays, LuTicket, LuUsers } from 'react-icons/lu'
+import { LuArrowRight, LuCalendarDays, LuMapPin, LuPlus, LuScanLine } from 'react-icons/lu'
 import { Link } from 'react-router-dom'
 import { Button } from '../../components/ui/button'
-import { eventDate, sampleEvents } from '../events/catalog'
+import { ListSkeleton } from '../../components/ui/LoadingSkeleton'
+import { eventDate } from '../events/catalog'
+import { useOwnedEvents, useOwnedVenues } from './api'
 import { OrganizerHeading, OrganizerShell } from './OrganizerShell'
-import { useOrganizerAccess } from './api'
-
-const stats = [
-  { label: 'Tickets sold', value: '1,240', icon: LuTicket },
-  { label: 'Events hosted', value: '12', icon: LuCalendarDays },
-  { label: 'Total attendees', value: '8.4k', icon: LuUsers },
-]
-const bars = [34, 44, 51, 47, 62, 58, 72, 67, 84, 76, 93, 88]
 
 export function OrganizerDashboardPage() {
-  const access = useOrganizerAccess()
-  const canManage = access.isSuccess
+  const events = useOwnedEvents()
+  const venues = useOwnedVenues()
+
   return (
-    <OrganizerShell>
+    <OrganizerShell preview={false}>
       <main className="mx-auto max-w-[1280px] px-4 py-7 sm:px-6 lg:px-8">
         <OrganizerHeading
           eyebrow="Workspace overview"
           title="Organizer dashboard"
-          description="A look at how your events and audience will come together."
+          description="Manage your real venues, events, and guest entry."
           action={
             <Button asChild>
-              <Link to={canManage ? '/organizer/events/new' : '/become-organizer'}>
-                Plan an event <LuArrowRight aria-hidden="true" />
+              <Link to="/organizer/events/new">
+                <LuPlus aria-hidden="true" /> Create event
               </Link>
             </Button>
           }
         />
         <div className="grid gap-4 sm:grid-cols-3">
-          {stats.map(({ label, value, icon: Icon }) => (
-            <div
-              key={label}
-              className="flex items-start justify-between rounded-xl border border-stone-200 bg-white p-5"
-            >
-              <div>
-                <p className="text-xs font-medium uppercase tracking-wide text-stone-500">
-                  {label}
-                </p>
-                <p className="mt-2 text-2xl font-semibold tracking-tight">{value}</p>
-              </div>
-              <span className="flex size-9 items-center justify-center rounded-lg bg-orange-50 text-brand">
-                <Icon aria-hidden="true" className="size-5" />
-              </span>
-            </div>
-          ))}
-        </div>
-        <div className="mt-6 grid gap-6 xl:grid-cols-[1.4fr_0.8fr]">
-          <section className="rounded-xl border border-stone-200 bg-white p-6">
-            <div className="flex items-start justify-between">
-              <div>
-                <h2 className="text-lg font-semibold">Event performance</h2>
-                <p className="text-sm text-stone-500">
-                  Illustrative ticket activity over 12 months
-                </p>
-              </div>
-              <span className="rounded-md bg-orange-100 px-2 py-1 text-xs font-medium text-brand-dark">
-                Preview
-              </span>
-            </div>
-            <div
-              role="img"
-              aria-label="Illustrative bar chart showing ticket activity increasing over twelve months"
-              className="mt-8 flex h-48 items-end gap-2 border-b border-stone-200 sm:gap-3"
-            >
-              {bars.map((height, index) => (
-                <div
-                  key={index}
-                  className="flex-1 rounded-t-sm bg-brand/80"
-                  style={{ height: `${height}%` }}
-                />
-              ))}
-            </div>
-            <div className="mt-2 flex justify-between text-xs text-stone-500">
-              <span>Jan</span>
-              <span>Jun</span>
-              <span>Dec</span>
-            </div>
-          </section>
-          <section className="rounded-xl border border-stone-200 bg-white p-6">
-            <h2 className="text-lg font-semibold">Upcoming in your workspace</h2>
-            <p className="mt-1 text-sm text-stone-500">Example events for layout preview</p>
-            <div className="mt-5 divide-y divide-stone-100">
-              {sampleEvents.slice(0, 3).map((event) => (
-                <Link
-                  key={event.id}
-                  to={`/organizer/preview/events/${event.id}`}
-                  className="flex items-center gap-3 py-3 first:pt-0 hover:bg-stone-50"
-                >
-                  <img src={event.image} alt="" className="size-14 rounded-md object-cover" />
-                  <span className="min-w-0">
-                    <strong className="block truncate text-sm font-medium">{event.title}</strong>
-                    <span className="text-xs text-stone-500">{eventDate(event.date)}</span>
-                  </span>
-                </Link>
-              ))}
-            </div>
-            <Link
-              to="/organizer/preview/events"
-              className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-brand"
-            >
-              View all events <LuArrowRight aria-hidden="true" />
-            </Link>
-          </section>
-        </div>
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-ink p-6 text-white">
-          <div>
-            <h2 className="text-xl font-semibold">Set the stage for something great.</h2>
-            <p className="mt-1 text-sm text-white/70">
-              Start with a venue, then shape your event around it.
+          <Link
+            to="/organizer/events"
+            className="rounded-xl border border-stone-200 bg-white p-5 hover:border-brand"
+          >
+            <LuCalendarDays aria-hidden="true" className="size-6 text-brand" />
+            <h2 className="mt-3 font-semibold">My events</h2>
+            <p className="mt-1 text-sm text-stone-600">
+              {events.isSuccess
+                ? `${events.data.pagination.total} event records`
+                : 'View your events'}
             </p>
-          </div>
-          <Button asChild>
-            <Link to={canManage ? '/organizer/venues/new' : '/become-organizer'}>
-              {canManage ? 'Create venue' : 'Become an organizer'}{' '}
-              <LuArrowRight aria-hidden="true" />
-            </Link>
-          </Button>
+          </Link>
+          <Link
+            to="/organizer/venues"
+            className="rounded-xl border border-stone-200 bg-white p-5 hover:border-brand"
+          >
+            <LuMapPin aria-hidden="true" className="size-6 text-brand" />
+            <h2 className="mt-3 font-semibold">Venues</h2>
+            <p className="mt-1 text-sm text-stone-600">Manage places used for your events</p>
+          </Link>
+          <Link
+            to="/organizer/check-in"
+            className="rounded-xl border border-stone-200 bg-white p-5 hover:border-brand"
+          >
+            <LuScanLine aria-hidden="true" className="size-6 text-brand" />
+            <h2 className="mt-3 font-semibold">Guest check-in</h2>
+            <p className="mt-1 text-sm text-stone-600">Scan and validate ticket QR codes</p>
+          </Link>
+        </div>
+        <div className="mt-6 grid gap-6 lg:grid-cols-2">
+          <section className="rounded-xl border border-stone-200 bg-white p-6">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-lg font-semibold">Recent events</h2>
+              <Link to="/organizer/events" className="text-sm font-medium text-brand">
+                View all <LuArrowRight aria-hidden="true" className="inline" />
+              </Link>
+            </div>
+            {events.isPending && <ListSkeleton label="Loading your events" count={2} />}
+            {events.isError && (
+              <p role="alert" className="mt-4 text-sm text-red-700">
+                {events.error.message}
+              </p>
+            )}
+            {events.isSuccess && events.data.data.length === 0 && (
+              <p className="mt-4 text-sm text-stone-600">
+                No events yet. Create a venue, then plan one.
+              </p>
+            )}
+            {events.isSuccess && (
+              <ul className="mt-3 divide-y divide-stone-100">
+                {events.data.data.slice(0, 5).map((event) => (
+                  <li key={event._id}>
+                    <Link
+                      to={`/organizer/events/${event._id}`}
+                      className="flex justify-between gap-3 py-3 text-sm hover:text-brand"
+                    >
+                      <span className="font-medium">{event.name}</span>
+                      <span className="shrink-0 text-stone-500">{eventDate(event.startDate)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          <section className="rounded-xl border border-stone-200 bg-white p-6">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-lg font-semibold">Your venues</h2>
+              <Link to="/organizer/venues" className="text-sm font-medium text-brand">
+                View all <LuArrowRight aria-hidden="true" className="inline" />
+              </Link>
+            </div>
+            {venues.isPending && <ListSkeleton label="Loading your venues" count={2} />}
+            {venues.isError && (
+              <p role="alert" className="mt-4 text-sm text-red-700">
+                {venues.error.message}
+              </p>
+            )}
+            {venues.isSuccess && venues.data.data.length === 0 && (
+              <p className="mt-4 text-sm text-stone-600">No venues yet.</p>
+            )}
+            {venues.isSuccess && (
+              <ul className="mt-3 divide-y divide-stone-100">
+                {venues.data.data.slice(0, 5).map((venue) => (
+                  <li key={venue._id} className="flex justify-between gap-3 py-3 text-sm">
+                    <span className="font-medium">{venue.name}</span>
+                    <span className="text-stone-500">{venue.address.city}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Button asChild variant="outline" className="mt-5">
+              <Link to="/organizer/venues/new">Create venue</Link>
+            </Button>
+          </section>
         </div>
       </main>
     </OrganizerShell>

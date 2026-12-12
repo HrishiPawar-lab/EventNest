@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -9,6 +9,7 @@ import { DiscoverPage } from './DiscoverPage'
 import { EventDetailsPage } from './EventDetailsPage'
 import { ExplorePage } from './ExplorePage'
 import { eventId, installTestApi } from '../../app/testApi'
+import { categories } from './catalog'
 
 vi.mock('@clerk/react', () => ({
   useAuth: () => ({ isLoaded: true, isSignedIn: false, getToken: async () => null }),
@@ -69,7 +70,9 @@ describe('public event journey', () => {
       expect(screen.getByRole('heading', { name: 'Search results' })).toBeTruthy(),
     )
     expect(await screen.findByRole('link', { name: 'View Street Food Social' })).toBeTruthy()
-    expect(screen.queryByRole('link', { name: 'View Afterglow Live' })).toBeNull()
+    await waitFor(() =>
+      expect(screen.queryByRole('link', { name: 'View Afterglow Live' })).toBeNull(),
+    )
 
     await user.clear(screen.getByRole('textbox', { name: 'Search events' }))
     await user.type(screen.getByRole('textbox', { name: 'Search events' }), 'no such event')
@@ -108,6 +111,24 @@ describe('public event journey', () => {
     expect(screen.queryByRole('textbox', { name: 'Search events' })).toBeNull()
   })
 
+  it('shows every event type on the homepage and opens its filtered listing', async () => {
+    const user = userEvent.setup()
+    renderJourney()
+
+    const bento = screen.getByRole('region', { name: 'Find your kind of event.' })
+    for (const category of categories) {
+      expect(
+        within(bento)
+          .getByRole('link', { name: `Browse ${category} events` })
+          .getAttribute('href'),
+      ).toBe(`/explore?category=${encodeURIComponent(category)}`)
+    }
+
+    await user.click(within(bento).getByRole('link', { name: 'Browse Food events' }))
+    expect(await screen.findByRole('heading', { name: 'Explore events' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Food' }).getAttribute('aria-pressed')).toBe('true')
+  })
+
   it('filters events from category shortcuts and can restore the full list', async () => {
     const user = userEvent.setup()
     renderJourney('/explore')
@@ -118,6 +139,23 @@ describe('public event journey', () => {
     expect(screen.queryByRole('link', { name: 'View Afterglow Live' })).toBeNull()
 
     await user.click(screen.getByRole('button', { name: 'All events' }))
+    expect(await screen.findByRole('link', { name: 'View Afterglow Live' })).toBeTruthy()
+  })
+
+  it('filters by price with the custom dropdown and can clear that filter', async () => {
+    const user = userEvent.setup()
+    renderJourney('/explore')
+
+    await screen.findByRole('link', { name: 'View Afterglow Live' })
+    await user.click(screen.getByRole('combobox', { name: 'Maximum price' }))
+    await user.click(screen.getByRole('option', { name: /500/ }))
+    await waitFor(() =>
+      expect(screen.queryByRole('link', { name: 'View Afterglow Live' })).toBeNull(),
+    )
+    expect(screen.getByRole('link', { name: 'View Street Food Social' })).toBeTruthy()
+
+    await user.click(screen.getByRole('combobox', { name: 'Maximum price' }))
+    await user.click(screen.getByRole('option', { name: 'Any price' }))
     expect(await screen.findByRole('link', { name: 'View Afterglow Live' })).toBeTruthy()
   })
 

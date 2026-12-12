@@ -3,8 +3,10 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { LuShieldCheck } from 'react-icons/lu'
 import { z } from 'zod'
+import { useSearchParams } from 'react-router-dom'
 import { Button } from '../../components/ui/button'
 import { ListSkeleton } from '../../components/ui/LoadingSkeleton'
+import { Select } from '../../components/ui/select'
 import { eventDate } from '../events/catalog'
 import { useCheckIn, useOrganizerEvents } from './api'
 import { OrganizerHeading, OrganizerShell } from './OrganizerShell'
@@ -18,7 +20,13 @@ export function CheckInPage() {
   const events = useOrganizerEvents()
   const checkIn = useCheckIn()
   const [selectedEvent, setSelectedEvent] = useState('')
-  const eventId = selectedEvent || events.data?.data[0]?._id || ''
+  const [params] = useSearchParams()
+  const requestedEvent = params.get('eventId')
+  const eventId =
+    selectedEvent ||
+    events.data?.data.find((event) => event._id === requestedEvent)?._id ||
+    events.data?.data[0]?._id ||
+    ''
   const {
     register,
     handleSubmit,
@@ -69,18 +77,21 @@ export function CheckInPage() {
               <label className="mt-6 block text-sm font-medium" htmlFor="checkin-event">
                 Event
               </label>
-              <select
+              <Select
                 id="checkin-event"
+                label="Event"
                 value={eventId}
-                onChange={(event) => setSelectedEvent(event.target.value)}
-                className="mt-2 h-10 w-full rounded-lg border border-stone-300 bg-white px-3 text-sm"
-              >
-                {events.data.data.map((event) => (
-                  <option key={event._id} value={event._id}>
-                    {event.name} · {eventDate(event.startDate)}
-                  </option>
-                ))}
-              </select>
+                onValueChange={(value) => {
+                  setSelectedEvent(value)
+                  checkIn.reset()
+                  reset()
+                }}
+                options={events.data.data.map((event) => ({
+                  value: event._id,
+                  label: `${event.name} · ${eventDate(event.startDate)}`,
+                }))}
+                className="mt-2 h-10"
+              />
               <form onSubmit={(event) => void submit(event)} className="mt-6">
                 <label htmlFor="checkin-token" className="text-sm font-medium">
                   QR credential

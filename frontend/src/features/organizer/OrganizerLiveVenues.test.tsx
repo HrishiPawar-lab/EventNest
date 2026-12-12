@@ -6,6 +6,14 @@ import { BecomeOrganizerPage } from './BecomeOrganizerPage'
 import { OrganizerLiveEventForm } from './OrganizerLiveEventForm'
 import { OrganizerLiveVenueForm, OrganizerLiveVenuesPage } from './OrganizerLiveVenuesPage'
 
+vi.mock('./VenueMapPicker', () => ({
+  VenueMapPicker: ({ onChange }: { onChange: (coordinates: [number, number]) => void }) => (
+    <button type="button" onClick={() => onChange([72.8777, 19.076])}>
+      Place venue pin
+    </button>
+  ),
+}))
+
 const venueId = '507f191e810c19729de860ec'
 const venue = {
   _id: venueId,
@@ -106,8 +114,7 @@ describe('live venue and organizer onboarding', () => {
     fireEvent.change(screen.getByLabelText('Venue name'), { target: { value: 'Harbour Arena' } })
     fireEvent.change(screen.getByLabelText('Capacity'), { target: { value: '500' } })
     fireEvent.change(screen.getByLabelText('City'), { target: { value: 'Mumbai' } })
-    fireEvent.change(screen.getByLabelText('Longitude'), { target: { value: '72.8777' } })
-    fireEvent.change(screen.getByLabelText('Latitude'), { target: { value: '19.076' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Place venue pin' }))
     fireEvent.click(screen.getByRole('button', { name: 'Create venue' }))
     expect(await screen.findByRole('heading', { name: 'Harbour Arena' })).toBeTruthy()
     const create = requests.find((request) => request.method === 'POST')
@@ -120,7 +127,7 @@ describe('live venue and organizer onboarding', () => {
     })
   })
 
-  it('requires coordinates before submitting', async () => {
+  it('requires a map pin before submitting', async () => {
     const fetcher = vi.fn(
       async () =>
         new Response(JSON.stringify({ data: [], pagination: { page: 1, limit: 100, total: 0 } })),
@@ -131,7 +138,7 @@ describe('live venue and organizer onboarding', () => {
     fireEvent.change(screen.getByLabelText('Capacity'), { target: { value: '500' } })
     fireEvent.change(screen.getByLabelText('City'), { target: { value: 'Mumbai' } })
     fireEvent.click(screen.getByRole('button', { name: 'Create venue' }))
-    expect(await screen.findByText('Enter a longitude')).toBeTruthy()
+    expect(await screen.findByText('Place a pin at the venue before saving.')).toBeTruthy()
     await waitFor(() =>
       expect(fetcher).not.toHaveBeenCalledWith(
         expect.stringContaining('/api/venues'),

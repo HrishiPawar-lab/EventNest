@@ -39,6 +39,10 @@ async function routeHarness(
       calls.push(['getPublic', id]);
       return { _id: id, status: 'published' };
     },
+    async listNearby(query) {
+      calls.push(['listNearby', query]);
+      return [];
+    },
     async create(id, input) {
       calls.push(['create', id, input]);
       return { _id: eventId, status: 'draft', ...input };
@@ -133,6 +137,31 @@ test('public discovery and details require no local account', async (t) => {
   assert.equal(calls[0][1].minPrice, 0);
   assert.equal((await request(`/api/events/${eventId}`)).status, 200);
   assert.deepEqual(calls[1], ['getPublic', eventId]);
+});
+
+test('nearby discovery validates coordinates before querying venues', async (t) => {
+  const { request, calls } = await routeHarness(t, { authenticated: false });
+  assert.equal(
+    (await request('/api/events/nearby?latitude=19.076&longitude=72.8777'))
+      .status,
+    200,
+  );
+  assert.deepEqual(calls[0], [
+    'listNearby',
+    { latitude: 19.076, longitude: 72.8777, limit: 8 },
+  ]);
+  for (const query of [
+    'latitude=91&longitude=72',
+    'latitude=19&longitude=-181',
+    'latitude=NaN&longitude=72',
+    'latitude=&longitude=72',
+    'latitude=19&longitude=72&limit=100',
+    'latitude=19&longitude=72&unsupported=1',
+  ]) {
+    const response = await request(`/api/events/nearby?${query}`);
+    assert.equal(response.status, 400);
+  }
+  assert.equal(calls.length, 1);
 });
 
 test('organizer routes derive ownership from Clerk account and reject client state fields', async (t) => {
@@ -596,6 +625,39 @@ test('public service reads only published upcoming events with escaped search an
     startDate: 1,
     _id: 1,
   });
+});
+
+test('nearby discovery uses venue geo index and returns only upcoming published events', async () => {
+  let pipeline;
+  const venueModel = {
+    async aggregate(stages) {
+      pipeline = stages;
+      return [];
+    },
+  };
+  const now = new Date('2027-01-01T00:00:00Z');
+  const service = createEventService({ venueModel, now: () => now });
+  assert.deepEqual(
+    await service.listNearby({
+      latitude: 19.076,
+      longitude: 72.8777,
+      limit: 8,
+    }),
+    [],
+  );
+  assert.deepEqual(pipeline[0].$geoNear.near.coordinates, [72.8777, 19.076]);
+  assert.equal(pipeline[0].$geoNear.key, 'location');
+  assert.equal(pipeline[0].$geoNear.maxDistance, 100_000);
+  assert.deepEqual(pipeline[1].$lookup.pipeline[0].$match, {
+    status: 'published',
+    startDate: { $gte: now },
+    $expr: { $eq: ['$venueId', '$$venueId'] },
+  });
+  assert.deepEqual(
+    pipeline.find((stage) => stage.$limit),
+    { $limit: 8 },
+  );
+  assert.equal(pipeline.at(-1).$project.organizerId, undefined);
 });
 
 test('organizer listing always scopes queries to the authenticated local owner', async () => {

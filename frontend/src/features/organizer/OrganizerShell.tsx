@@ -1,23 +1,19 @@
 import {
   LuArrowLeft,
-  LuChartBar,
   LuCalendarDays,
   LuChartNoAxesCombined,
   LuMapPin,
   LuScanLine,
-  LuUsers,
 } from 'react-icons/lu'
 import { Link, NavLink } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import { Brand } from '../../components/layout/SiteShell'
 
-const navigation = [
-  { to: '/organizer/preview', label: 'Overview', icon: LuChartNoAxesCombined, end: true },
-  { to: '/organizer/preview/events', label: 'My events', icon: LuCalendarDays },
-  { to: '/organizer/preview/venues', label: 'Venues', icon: LuMapPin },
-  { to: '/organizer/preview/attendees', label: 'Attendees', icon: LuUsers },
-  { to: '/organizer/preview/check-in', label: 'Check-in', icon: LuScanLine },
-  { to: '/organizer/preview/analytics', label: 'Analytics', icon: LuChartBar },
+const liveNavigation = [
+  { to: '/organizer', label: 'Overview', icon: LuChartNoAxesCombined, end: true },
+  { to: '/organizer/events', label: 'My events', icon: LuCalendarDays, end: false },
+  { to: '/organizer/venues', label: 'Venues', icon: LuMapPin, end: false },
+  { to: '/organizer/check-in', label: 'Check-in', icon: LuScanLine, end: false },
 ]
 
 export function OrganizerShell({
@@ -40,16 +36,10 @@ export function OrganizerShell({
           aria-label="Organizer navigation"
           className="flex gap-1 overflow-x-auto px-3 pb-3 lg:block lg:space-y-1 lg:px-3"
         >
-          {navigation.map(({ to, label, icon: Icon, end }) => (
+          {liveNavigation.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
-              to={
-                !preview && label === 'My events'
-                  ? '/organizer/events'
-                  : !preview && label === 'Venues'
-                    ? '/organizer/venues'
-                    : to
-              }
+              to={to}
               end={end}
               className={({ isActive }) =>
                 `flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${isActive ? 'bg-brand text-black' : 'text-white/70 hover:bg-white/10 hover:text-white'}`

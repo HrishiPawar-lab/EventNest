@@ -14,6 +14,7 @@ export type PublicEvent = {
   endDate: string
   ticketPrice: number
   imageUrl?: string
+  distanceMeters?: number
 }
 
 export type EventFilters = {
@@ -52,6 +53,27 @@ export const eventKeys = {
   all: ['events'] as const,
   list: (filters: EventFilters) => ['events', 'list', filters] as const,
   detail: (id: string) => ['events', 'detail', id] as const,
+  nearby: (latitude: number, longitude: number) =>
+    ['events', 'nearby', latitude, longitude] as const,
+}
+
+export function useNearbyEvents(location: { latitude: number; longitude: number } | null) {
+  return useQuery({
+    queryKey: eventKeys.nearby(location?.latitude ?? 0, location?.longitude ?? 0),
+    queryFn: async ({ signal }) => {
+      const params = new URLSearchParams({
+        latitude: String(location?.latitude),
+        longitude: String(location?.longitude),
+      })
+      const events = await publicApi<PublicEvent[]>(`/api/events/nearby?${params}`, { signal })
+      return events.map((event) => ({
+        ...toEvent(event),
+        distanceKm: event.distanceMeters === undefined ? undefined : event.distanceMeters / 1000,
+      }))
+    },
+    enabled: location !== null,
+    staleTime: 60_000,
+  })
 }
 
 export function useEvents(filters: EventFilters = {}) {

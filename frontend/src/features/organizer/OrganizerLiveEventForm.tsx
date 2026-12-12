@@ -1,12 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useState } from 'react'
-import { useForm, useWatch } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { LuArrowLeft } from 'react-icons/lu'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { z } from 'zod'
 import { Button } from '../../components/ui/button'
 import { Input } from '../../components/ui/input'
 import { ListSkeleton } from '../../components/ui/LoadingSkeleton'
+import { Select } from '../../components/ui/select'
 import {
   useEventManagement,
   useOwnedEvent,
@@ -234,17 +235,27 @@ export function OrganizerLiveEventForm() {
                   </Field>
                 </div>
                 <Field label="Venue" error={errors.venueId?.message}>
-                  <select
-                    {...register('venueId')}
-                    className="h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-sm"
-                  >
-                    <option value="">Select a venue</option>
-                    {venues.data.data.map((venue) => (
-                      <option key={venue._id} value={venue._id}>
-                        {venue.name} · {venue.address.city} · {venue.capacity} capacity
-                      </option>
-                    ))}
-                  </select>
+                  <Controller
+                    control={control}
+                    name="venueId"
+                    render={({ field }) => (
+                      <Select
+                        ref={field.ref}
+                        label="Venue"
+                        value={field.value}
+                        onValueChange={field.onChange}
+                        onBlur={field.onBlur}
+                        invalid={Boolean(errors.venueId)}
+                        options={[
+                          { value: '', label: 'Select a venue' },
+                          ...venues.data.data.map((venue) => ({
+                            value: venue._id,
+                            label: `${venue.name} · ${venue.address.city} · ${venue.capacity} capacity`,
+                          })),
+                        ]}
+                      />
+                    )}
+                  />
                 </Field>
                 <Field label="Category" error={errors.category?.message}>
                   <Input {...register('category')} placeholder="e.g. Music" />

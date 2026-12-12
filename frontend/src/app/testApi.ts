@@ -53,10 +53,12 @@ export function installTestApi() {
     if (path === '/api/events') {
       const q = url.searchParams.get('q')?.toLowerCase() ?? ''
       const category = url.searchParams.get('category') ?? ''
+      const maxPrice = Number(url.searchParams.get('maxPrice') || Infinity)
       const rows = eventRows.filter(
         (event) =>
           (!q || `${event.name} ${event.description}`.toLowerCase().includes(q)) &&
-          (!category || event.category === category),
+          (!category || event.category === category) &&
+          event.ticketPrice <= maxPrice,
       )
       return reply(rows, 200, rows.length)
     }
@@ -99,6 +101,7 @@ export function installTestApi() {
       return reply({ token: 'test_opaque_qr_token_12345678901234567890' })
     if (path === '/api/wishlist') return reply([], 200, 0)
     if (path === '/api/organizer/events') return reply([], 200, 0)
+    if (path === '/api/venues') return reply([], 200, 0)
     if (path === `/api/reservations/${reservationId}`)
       return reply({
         _id: reservationId,

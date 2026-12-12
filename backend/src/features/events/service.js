@@ -141,6 +141,66 @@ export function createEventService({
       if (!event) throw new ApiError(404, 'NOT_FOUND', 'Event not found');
       return publicEvent(event);
     },
+    async listNearby({ latitude, longitude, limit }) {
+      return venueModel.aggregate([
+        {
+          $geoNear: {
+            near: { type: 'Point', coordinates: [longitude, latitude] },
+            distanceField: 'distanceMeters',
+            spherical: true,
+            key: 'location',
+            maxDistance: 100_000,
+          },
+        },
+        {
+          $lookup: {
+            from: 'events',
+            let: { venueId: '$_id' },
+            pipeline: [
+              {
+                $match: {
+                  status: 'published',
+                  startDate: { $gte: now() },
+                  $expr: { $eq: ['$venueId', '$$venueId'] },
+                },
+              },
+            ],
+            as: 'event',
+          },
+        },
+        { $unwind: '$event' },
+        { $sort: { distanceMeters: 1, 'event.startDate': 1, 'event._id': 1 } },
+        { $limit: limit },
+        {
+          $lookup: {
+            from: 'users',
+            localField: 'event.organizerId',
+            foreignField: '_id',
+            pipeline: [{ $project: { name: 1 } }],
+            as: 'organizer',
+          },
+        },
+        {
+          $project: {
+            _id: '$event._id',
+            name: '$event.name',
+            description: '$event.description',
+            category: '$event.category',
+            venueId: '$event.venueId',
+            startDate: '$event.startDate',
+            endDate: '$event.endDate',
+            ticketPrice: '$event.ticketPrice',
+            location: '$event.location',
+            imageUrl: '$event.imageUrl',
+            venueName: '$name',
+            organizerName: {
+              $ifNull: [{ $arrayElemAt: ['$organizer.name', 0] }, null],
+            },
+            distanceMeters: 1,
+          },
+        },
+      ]);
+    },
     async create(organizerId, input) {
       return connection.transaction(async (session) => {
         const venue = await lockOwnedVenue(

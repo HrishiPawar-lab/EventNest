@@ -24,6 +24,7 @@ const publicQueryFields = new Set([
   'sort',
 ]);
 const organizerQueryFields = new Set(['page', 'limit', 'status']);
+const nearbyQueryFields = new Set(['latitude', 'longitude', 'limit']);
 const statuses = new Set(['draft', 'published', 'cancelled', 'completed']);
 const isoDateTime =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/;
@@ -162,6 +163,26 @@ export function parsePublicEventQuery(query) {
   )
     invalid('Invalid price range');
   return output;
+}
+
+export function parseNearbyEventQuery(query) {
+  object(query, nearbyQueryFields, 'query');
+  const latitude = Number(query.latitude);
+  const longitude = Number(query.longitude);
+  if (
+    typeof query.latitude !== 'string' ||
+    typeof query.longitude !== 'string' ||
+    !query.latitude.trim() ||
+    !query.longitude.trim() ||
+    !Number.isFinite(latitude) ||
+    !Number.isFinite(longitude) ||
+    latitude < -90 ||
+    latitude > 90 ||
+    longitude < -180 ||
+    longitude > 180
+  )
+    invalid('Invalid location coordinates');
+  return { latitude, longitude, limit: integer(query.limit, 8, 20, 'limit') };
 }
 
 export function parseOrganizerEventQuery(query) {

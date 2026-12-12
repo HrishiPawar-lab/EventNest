@@ -184,6 +184,10 @@ export function OrganizerLiveEventDetailPage() {
                   <Button asChild variant="outline">
                     <Link to={`/organizer/events/${current._id}/edit`}>Edit draft</Link>
                   </Button>
+                ) : current.status === 'published' ? (
+                  <Button asChild>
+                    <Link to={`/organizer/check-in?eventId=${current._id}`}>Check in guests</Link>
+                  </Button>
                 ) : undefined
               }
             />
