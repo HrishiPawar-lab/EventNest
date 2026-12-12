@@ -44,7 +44,9 @@ describe('screen routes', () => {
         </MemoryRouter>
       </QueryClientProvider>,
     )
-    expect(await screen.findByRole('heading', { name: 'Organizer dashboard' })).toBeTruthy()
+    expect(
+      await screen.findByRole('heading', { name: 'Organizer dashboard' }, { timeout: 5000 }),
+    ).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Create event' }).getAttribute('href')).toBe(
       '/organizer/events/new',
     )

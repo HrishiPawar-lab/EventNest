@@ -149,7 +149,6 @@ export function createEventService({
             distanceField: 'distanceMeters',
             spherical: true,
             key: 'location',
-            maxDistance: 100_000,
           },
         },
         {

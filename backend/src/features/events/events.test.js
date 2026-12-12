@@ -647,7 +647,7 @@ test('nearby discovery uses venue geo index and returns only upcoming published 
   );
   assert.deepEqual(pipeline[0].$geoNear.near.coordinates, [72.8777, 19.076]);
   assert.equal(pipeline[0].$geoNear.key, 'location');
-  assert.equal(pipeline[0].$geoNear.maxDistance, 100_000);
+  assert.equal(pipeline[0].$geoNear.maxDistance, undefined);
   assert.deepEqual(pipeline[1].$lookup.pipeline[0].$match, {
     status: 'published',
     startDate: { $gte: now },
