@@ -7,7 +7,6 @@ import { rememberDestination } from './returnTo'
 
 type MockUser = {
   primaryEmailAddress?: { verification?: { status: string } } | null
-  primaryPhoneNumber?: { verification?: { status: string } } | null
 }
 
 const clerkState = vi.hoisted(
@@ -46,7 +45,6 @@ function renderAuthRoutes(
           <Route path="/sign-in" element={<LocationDisplay label="Sign in" />} />
           <Route path="/sign-up" element={<LocationDisplay label="Sign up" />} />
           <Route path="/verify-email" element={<LocationDisplay label="Verify email" />} />
-          <Route path="/verify-phone" element={<LocationDisplay label="Verify phone" />} />
           <Route element={<RequireAuth />}>
             <Route path="/account" element={<LocationDisplay label="Account" />} />
             <Route path="/auth/complete" element={<AuthComplete />} />
@@ -95,7 +93,6 @@ describe('authentication routing', () => {
       isLoaded: true,
       user: {
         primaryEmailAddress: { verification: { status: 'unverified' } },
-        primaryPhoneNumber: { verification: { status: 'unverified' } },
       },
     }
     renderAuthRoutes('/account?eventId=evt_42&quantity=3')
@@ -103,33 +100,18 @@ describe('authentication routing', () => {
     expect(screen.queryByText(/Account:/)).toBeNull()
   })
 
-  it('allows users without a verified phone to access their account', async () => {
+  it('allows users with a verified email to access their account', async () => {
     clerkState.auth = { isLoaded: true, isSignedIn: true }
     clerkState.user = {
       isLoaded: true,
       user: {
         primaryEmailAddress: { verification: { status: 'verified' } },
-        primaryPhoneNumber: { verification: { status: 'unverified' } },
       },
     }
     renderAuthRoutes('/account?eventId=evt_42&quantity=3')
     await waitFor(() =>
       expect(screen.getByText('Account: /account?eventId=evt_42&quantity=3')).toBeTruthy(),
     )
-    expect(screen.queryByText(/Verify phone:/)).toBeNull()
-  })
-
-  it('keeps optional phone verification available after email verification', () => {
-    clerkState.auth = { isLoaded: true, isSignedIn: true }
-    clerkState.user = {
-      isLoaded: true,
-      user: {
-        primaryEmailAddress: { verification: { status: 'verified' } },
-        primaryPhoneNumber: null,
-      },
-    }
-    renderAuthRoutes('/verify-phone')
-    expect(screen.getByText('Verify phone: /verify-phone')).toBeTruthy()
   })
 
   it('restores a saved destination after a verified session completes', async () => {
@@ -138,7 +120,6 @@ describe('authentication routing', () => {
       isLoaded: true,
       user: {
         primaryEmailAddress: { verification: { status: 'verified' } },
-        primaryPhoneNumber: null,
       },
     }
     rememberDestination('/account?eventId=evt_42&quantity=3')

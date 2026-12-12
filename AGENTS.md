@@ -115,10 +115,8 @@ User identity and authentication
 - Never store passwords, OAuth access tokens, refresh tokens, or Clerk
   secrets in MongoDB.
 - Every account must have a verified email under the current v1
-  authentication design. A phone number is optional and must not block
-  account access.
-- Phone numbers must use E.164 format when provided. An unverified phone
-  number must not be treated as a verified contact.
+  authentication design. EventNest does not collect or store phone numbers
+  in its user profile.
 - Normalize email addresses to lowercase.
 - A user may have both attendee and organizer roles.
 - Never trust a client-supplied user ID for authorization. Derive

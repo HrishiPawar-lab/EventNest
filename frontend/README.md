@@ -8,14 +8,14 @@ React, TypeScript, Vite, Tailwind CSS, TanStack Query, and Clerk power the Event
 2. Set `VITE_CLERK_PUBLISHABLE_KEY` and `VITE_API_BASE_URL` to the Clerk publishable key and backend origin. Never put a secret in a `VITE_` variable.
 3. Run `npm ci` and `npm run dev`.
 
-The Clerk instance must enable email/password sign-in, Google OAuth, and email verification. Phone collection is optional; `/verify-phone` is available where Clerk SMS is supported. If Clerk Organizations are enabled, keep membership optional and disable automatic first-organization creation. EventNest requires a verified primary email but never requires a phone number.
+The Clerk instance must enable email/password sign-in, Google OAuth, and email verification. Disable phone collection in Clerk's sign-up settings. If Clerk Organizations are enabled, keep membership optional and disable automatic first-organization creation. EventNest requires a verified primary email and does not collect a phone number.
 
 ## Routes and data
 
 `src/app/router.tsx` composes the routes. `src/features/` groups auth, events, booking, tickets, wishlist, profile, and organizer code. `SiteShell.tsx` provides attendee navigation; `OrganizerShell.tsx` supports live and preview organizer screens. API calls use the configured backend origin, and authenticated calls attach a fresh Clerk session token. The backend enforces roles and ownership.
 
 - Public: `/`, `/explore`, `/search`, `/events/:eventId`, `/booking/review/:eventId`. Event lists and details show published events from the API.
-- Clerk and account: `/sign-in`, `/sign-up`, `/verify-email`, optional `/verify-phone`, `/profile`, `/settings`.
+- Clerk and account: `/sign-in`, `/sign-up`, `/verify-email`, `/profile`, `/settings`. Old `/verify-phone` links redirect to the account.
 - Protected attendee: `/checkout/:eventId`, `/booking/confirmation/:eventId`, `/tickets`, `/tickets/:ticketId`, `/wishlist`. Checkout creates a reservation and Razorpay order; ticket issuance and QR status come from backend verification.
 - Live organizer events: `/organizer/events`, `/organizer/events/new`, `/organizer/events/:eventId`, `/organizer/events/:eventId/edit`. These use the organizer and venue APIs. Creation saves a draft at an owned venue; draft edits, cover uploads, publishing, and eligible cancellation call the backend. Published events cannot be edited under the current backend policy. Cancellation is not permanent deletion.
 - Organizer previews: `/organizer/preview/*` for illustrative dashboard, event, venue, attendee, and analytics screens. Preview forms do not save data. The QR check-in screen uses the live check-in API and is marked separately.

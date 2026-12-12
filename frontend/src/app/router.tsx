@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AuthComplete, RequireAuth } from '../features/auth/AuthRoutes'
-import { LoadingScreen } from '../features/auth/LoadingScreen'
+import { PageLoadingSkeleton } from '../components/ui/LoadingSkeleton'
 
 const DiscoverPage = lazy(() =>
   import('../features/events/DiscoverPage').then((module) => ({ default: module.DiscoverPage })),
@@ -57,11 +57,6 @@ const AuthPage = lazy(() =>
 const EmailVerificationPage = lazy(() =>
   import('../features/auth/EmailVerificationPage').then((module) => ({
     default: module.EmailVerificationPage,
-  })),
-)
-const PhoneVerificationPage = lazy(() =>
-  import('../features/auth/PhoneVerificationPage').then((module) => ({
-    default: module.PhoneVerificationPage,
   })),
 )
 const BecomeOrganizerPage = lazy(() =>
@@ -147,7 +142,7 @@ const OrganizerAnalyticsPage = lazy(() =>
 
 export function AppRoutes() {
   return (
-    <Suspense fallback={<LoadingScreen />}>
+    <Suspense fallback={<PageLoadingSkeleton />}>
       <Routes>
         <Route path="/" element={<DiscoverPage />} />
         <Route path="/explore" element={<ExplorePage />} />
@@ -158,7 +153,7 @@ export function AppRoutes() {
         <Route path="/sign-in/*" element={<AuthPage mode="sign-in" />} />
         <Route path="/sign-up/*" element={<AuthPage mode="sign-up" />} />
         <Route path="/verify-email" element={<EmailVerificationPage />} />
-        <Route path="/verify-phone" element={<PhoneVerificationPage />} />
+        <Route path="/verify-phone" element={<Navigate to="/account" replace />} />
         <Route element={<RequireAuth />}>
           <Route path="/auth/complete" element={<AuthComplete />} />
           <Route path="/checkout/:eventId" element={<CheckoutPage />} />

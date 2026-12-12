@@ -2,6 +2,7 @@ import { LuArrowRight, LuCircleCheck } from 'react-icons/lu'
 import { Link } from 'react-router-dom'
 import { SiteShell } from '../../components/layout/SiteShell'
 import { Button } from '../../components/ui/button'
+import { ListSkeleton } from '../../components/ui/LoadingSkeleton'
 import { eventDate, formatPrice } from '../events/catalog'
 import { usePayment, useReservation, useRetryRefund } from './api'
 import { useSelection } from './BookingUi'
@@ -28,7 +29,11 @@ export function BookingConfirmationPage() {
     <SiteShell>
       <main className="mx-auto max-w-4xl px-4 py-12 text-center sm:px-6 lg:px-8">
         {loading ? (
-          <p role="status">Checking your booking...</p>
+          <ListSkeleton
+            label="Checking your booking"
+            count={1}
+            className="mx-auto max-w-xl text-left"
+          />
         ) : confirmed && event.data && reservation.data && payment.data ? (
           <>
             <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-orange-100 text-brand">

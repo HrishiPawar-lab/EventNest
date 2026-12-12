@@ -2,7 +2,7 @@ import { useUser } from '@clerk/react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { LuArrowLeft, LuCircleCheck, LuMail, LuPhone } from 'react-icons/lu'
+import { LuArrowLeft, LuCircleCheck, LuMail } from 'react-icons/lu'
 import { Link } from 'react-router-dom'
 import { z } from 'zod'
 import { SiteShell } from '../../components/layout/SiteShell'
@@ -56,7 +56,7 @@ export function AccountSettingsPage() {
         <h1 className="mt-1.5 text-3xl font-semibold tracking-tight sm:text-4xl">
           Account settings
         </h1>
-        <p className="mt-3 text-stone-600">Keep your profile and contact details up to date.</p>
+        <p className="mt-3 text-stone-600">Keep your profile details up to date.</p>
         <div className="mt-8 space-y-6">
           <section className="rounded-xl border border-stone-200 bg-white p-6">
             <h2 className="text-xl font-semibold">Personal details</h2>
@@ -114,7 +114,7 @@ export function AccountSettingsPage() {
           <section className="rounded-xl border border-stone-200 bg-white p-6">
             <h2 className="text-xl font-semibold">Contact and verification</h2>
             <div className="mt-5 space-y-4 text-sm">
-              <div className="flex items-center justify-between gap-4 border-b border-stone-100 pb-4">
+              <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <LuMail aria-hidden="true" className="text-brand" />
                   <span>
@@ -125,20 +125,6 @@ export function AccountSettingsPage() {
                   </span>
                 </div>
                 <span className="text-xs font-medium text-green-800">Verified</span>
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <LuPhone aria-hidden="true" className="text-brand" />
-                  <span>
-                    <strong className="block">Phone number</strong>
-                    <span className="text-stone-500">
-                      {user?.primaryPhoneNumber?.phoneNumber || 'Optional — not added'}
-                    </span>
-                  </span>
-                </div>
-                <Link to="/verify-phone" className="text-xs font-medium text-brand hover:underline">
-                  {user?.primaryPhoneNumber ? 'Manage' : 'Add'}
-                </Link>
               </div>
             </div>
           </section>

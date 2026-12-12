@@ -2,6 +2,7 @@ import { LuHeart } from 'react-icons/lu'
 import { Link } from 'react-router-dom'
 import { SiteShell } from '../../components/layout/SiteShell'
 import { Button } from '../../components/ui/button'
+import { EventGridSkeleton } from '../../components/ui/LoadingSkeleton'
 import { toEvent } from '../events/api'
 import { EventCard } from '../events/EventCard'
 import { useWishlist } from '../events/wishlist'
@@ -20,11 +21,7 @@ export function WishlistPage() {
         <p className="mt-3 text-stone-600">
           Keep interesting events close while you plan what is next.
         </p>
-        {wishlist.isPending && (
-          <p role="status" className="mt-8">
-            Loading your wishlist...
-          </p>
-        )}
+        {wishlist.isPending && <EventGridSkeleton className="mt-8" />}
         {wishlist.isError && (
           <div role="alert" className="mt-8 rounded-xl border border-red-200 bg-white p-6">
             <p>{wishlist.error.message}</p>
@@ -39,7 +36,7 @@ export function WishlistPage() {
           </div>
         )}
         {wishlist.isSuccess && saved.length ? (
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="content-reveal mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {saved.map((event) => (
               <EventCard key={event.id} event={event} />
             ))}

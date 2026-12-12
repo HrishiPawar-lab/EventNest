@@ -1,6 +1,6 @@
 # EventNest --- Database Architecture Specification
 
-**Version:** 1.4\
+**Version:** 1.5\
 **Status:** Approved baseline for v1 database implementation\
 **Database:** MongoDB\
 **ODM:** Mongoose
@@ -9,6 +9,12 @@
 verification is unavailable for some users and countries. Verified email
 remains mandatory for account access. A supplied phone remains unique and
 must use E.164 format; only a verified phone may be treated as verified.
+
+**v1.5 decision (2026-12-12):** EventNest no longer collects or stores a
+phone number or phone verification state in `users`. Clerk remains the
+identity provider, and a verified email remains required. Existing user
+documents need `phoneNumber` and `verification.phoneVerified` unset and the
+phone index dropped; see the backend migration instructions.
 
 **v1.2 decision (2026-11-24):** Each event and venue may have one optional
 Cloudinary cover image. The image is represented by a paired secure delivery
@@ -107,11 +113,10 @@ Application profile; Clerk remains the identity provider.
   clerkId: String,             // Unique Clerk user ID
   name: String,
   email: String,               // Required, normalized lowercase
-  phoneNumber: String,         // Optional, E.164; unique when present
   profilePicture: String,
   roles: ["attendee"],         // attendee, organizer; may contain both
   location: { city: String, state: String, country: String },
-  verification: { emailVerified: Boolean, phoneVerified: Boolean },
+  verification: { emailVerified: Boolean },
   accountStatus: String,       // active, suspended, deactivated
   createdAt: Date,
   updatedAt: Date
@@ -120,9 +125,9 @@ Application profile; Clerk remains the identity provider.
 
 Rules:
 
-- `clerkId` and `email` are unique; `phoneNumber` is unique when present.
-- A verified email is required for account access; phone is optional and
-  an unverified phone is not a verified contact.
+- `clerkId` and `email` are unique.
+- A verified email is required for account access. Phone numbers are not
+  stored in the EventNest user profile.
 - Never store passwords, OAuth tokens, or Clerk session tokens.
 - Clerk is authoritative for authentication. Trusted Clerk events
   synchronize verification state.
@@ -377,8 +382,6 @@ users `{ clerkId: 1 }` unique Clerk-to-user lookup
 
 users `{ email: 1 }` unique Unique normalized email
 
-users `{ phoneNumber: 1 }` unique partial Unique phone when present
-
 venues `{ organizerId: 1 }` Organizer's venues
 
 venues `{ address.city: 1 }` City filtering
@@ -435,9 +438,7 @@ event, if needed
 Index notes:
 
 - Confirm required fields before simple unique indexes.
-- Use a partial unique index for optional phone numbers and provider IDs.
-  The phone index filters for string values of `phoneNumber`; replacing an
-  existing nonpartial unique phone index requires an explicit migration.
+- Use partial unique indexes for optional provider IDs where appropriate.
 - A compound index supports its leading prefix;
   `{ userId: 1, eventId: 1 }` does not efficiently support event-only
   lookup.

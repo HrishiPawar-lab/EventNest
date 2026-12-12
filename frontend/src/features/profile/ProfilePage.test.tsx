@@ -55,12 +55,10 @@ describe('account session controls', () => {
     expect(sessionStorage.length).toBe(0)
   })
 
-  it('offers optional phone verification when no phone is present', () => {
+  it('shows account details without a phone prompt', () => {
     renderProfile()
-    expect(screen.getByText('Phone not added (optional)')).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Add a phone number' }).getAttribute('href')).toBe(
-      '/verify-phone',
-    )
+    expect(screen.getByText('Email verified')).toBeTruthy()
+    expect(screen.queryByText(/phone/i)).toBeNull()
   })
 
   it('shows a recoverable error when Clerk sign-out fails', async () => {

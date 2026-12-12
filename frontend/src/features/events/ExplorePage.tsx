@@ -6,6 +6,7 @@ import { useSearchParams } from 'react-router-dom'
 import { z } from 'zod'
 import { SiteShell } from '../../components/layout/SiteShell'
 import { Button } from '../../components/ui/button'
+import { EventGridSkeleton } from '../../components/ui/LoadingSkeleton'
 import { categories } from './catalog'
 import { useEvents } from './api'
 import { EventCard } from './EventCard'
@@ -195,8 +196,16 @@ export function ExplorePage({ searchResults = false }: { searchResults?: boolean
           <div>
             <div className="mb-4 flex items-center justify-between gap-2">
               <p className="min-w-0 truncate text-sm text-stone-600">
-                <span className="font-semibold text-ink">{events.data?.pagination.total ?? 0}</span>{' '}
-                {events.data?.pagination.total === 1 ? 'event' : 'events'} found{' '}
+                {events.isPending ? (
+                  <span role="status">Finding events...</span>
+                ) : (
+                  <>
+                    <span className="font-semibold text-ink">
+                      {events.data?.pagination.total ?? 0}
+                    </span>{' '}
+                    {events.data?.pagination.total === 1 ? 'event' : 'events'} found
+                  </>
+                )}{' '}
                 {query && (
                   <>
                     for <span className="font-semibold">“{query}”</span>
@@ -215,11 +224,7 @@ export function ExplorePage({ searchResults = false }: { searchResults?: boolean
                 </select>
               </label>
             </div>
-            {events.isPending && (
-              <p role="status" className="py-12 text-stone-600">
-                Loading events...
-              </p>
-            )}
+            {events.isPending && <EventGridSkeleton />}
             {events.isError && (
               <div role="alert" className="rounded-xl border border-red-200 bg-white p-6">
                 <p>Events could not be loaded. {events.error.message}</p>
@@ -234,7 +239,7 @@ export function ExplorePage({ searchResults = false }: { searchResults?: boolean
               </div>
             )}
             {events.isSuccess && visible.length ? (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <div className="content-reveal grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {visible.map((event) => (
                   <EventCard key={event.id} event={event} />
                 ))}

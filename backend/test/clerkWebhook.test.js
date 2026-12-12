@@ -179,9 +179,8 @@ test('verified create syncs the current Clerk user and duplicate delivery does n
     accountStatus: 'active',
     name: 'Ada Lovelace',
     email: 'ada@example.com',
-    phoneNumber: '+14155552671',
     profilePicture: 'https://example.test/ada.png',
-    verification: { emailVerified: true, phoneVerified: true },
+    verification: { emailVerified: true },
   });
   assert.equal(harness.users.calls[0].options.upsert, true);
   assert.equal(harness.users.calls[0].options.runValidators, true);
@@ -280,46 +279,15 @@ test('invalid signatures and missing headers never reach Clerk or MongoDB', asyn
   assert.equal(harness.users.calls.length, 0);
 });
 
-test('missing or invalid phone syncs an email profile and clears a stale phone', async (t) => {
+test('Clerk phone data is ignored when syncing the user profile', async (t) => {
   const harness = await webhookHarness(t);
-  harness.clerkUsers.set('user_123', clerkUser({ phoneNumbers: [] }));
-  const missingPhone = await harness.post(event('user.created'));
-  assert.equal(missingPhone.status, 200);
-  assert.deepEqual(await missingPhone.json(), { status: 'synced' });
+  const response = await harness.post(event('user.created'));
+  assert.equal(response.status, 200);
   const user = harness.users.users.get('user_123');
   assert.equal(user.email, 'ada@example.com');
   assert.equal(user.phoneNumber, undefined);
-  assert.deepEqual(user.verification, {
-    emailVerified: true,
-    phoneVerified: false,
-  });
-  assert.equal(harness.users.calls.at(-1).options.upsert, true);
-
-  harness.clerkUsers.set('user_123', clerkUser());
-  await harness.post(event('user.updated'));
-  assert.equal(user.phoneNumber, '+14155552671');
-  assert.equal(user.verification.phoneVerified, true);
-
-  harness.clerkUsers.set(
-    'user_123',
-    clerkUser({
-      phoneNumbers: [
-        {
-          id: 'phone_1',
-          phoneNumber: '4155552671',
-          verification: { status: 'verified' },
-        },
-      ],
-    }),
-  );
-  assert.equal((await harness.post(event('user.updated'))).status, 200);
-  assert.equal(user.phoneNumber, undefined);
-  assert.equal(user.verification.phoneVerified, false);
-
-  harness.clerkUsers.set('user_123', clerkUser({ phoneNumbers: [] }));
-  await harness.post(event('user.updated'));
-  assert.equal(user.phoneNumber, undefined);
-  assert.equal(user.verification.phoneVerified, false);
+  assert.equal(user.verification.phoneVerified, undefined);
+  assert.equal(harness.users.calls.at(-1).update.$set.phoneNumber, undefined);
 });
 
 test('missing email does not create a user and clears existing email verification', async (t) => {

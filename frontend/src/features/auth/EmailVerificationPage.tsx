@@ -75,14 +75,13 @@ export function EmailVerificationPage() {
           ) : email ? (
             <VerificationCodeForm
               key={email.id}
-              kind="email"
               target={email.emailAddress}
               initialSent={Boolean(pendingEmail)}
               onSend={() => email.prepareVerification({ strategy: 'email_code' })}
               onVerify={verify}
             />
           ) : (
-            <ContactCollectionForm kind="email" onSubmit={addEmail} />
+            <ContactCollectionForm onSubmit={addEmail} />
           )}
           {error && (
             <p role="alert" className="mt-4 text-sm text-red-700">

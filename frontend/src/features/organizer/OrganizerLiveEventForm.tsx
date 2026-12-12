@@ -6,6 +6,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { z } from 'zod'
 import { Button } from '../../components/ui/button'
 import { Input } from '../../components/ui/input'
+import { ListSkeleton } from '../../components/ui/LoadingSkeleton'
 import {
   useEventManagement,
   useOwnedEvent,
@@ -190,7 +191,7 @@ export function OrganizerLiveEventForm() {
           title={editing ? 'Edit event' : 'Create an event'}
           description="Create a draft at one of your venues. Review it before publishing."
         />
-        {editing && event.isPending && <p role="status">Loading event...</p>}
+        {editing && event.isPending && <ListSkeleton label="Loading event" count={1} />}
         {editing && event.isError && (
           <p role="alert" className="rounded-xl border border-red-200 bg-white p-6">
             {event.error.message}
@@ -201,7 +202,7 @@ export function OrganizerLiveEventForm() {
             Only draft events can be edited under the current event policy.
           </p>
         )}
-        {venues.isPending && <p role="status">Loading your venues...</p>}
+        {venues.isPending && <ListSkeleton label="Loading your venues" count={1} />}
         {venues.isError && (
           <div role="alert" className="rounded-xl border border-red-200 bg-white p-6">
             Could not load your venues.{' '}

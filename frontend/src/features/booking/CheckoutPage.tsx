@@ -4,6 +4,7 @@ import { LuArrowLeft, LuClock3 } from 'react-icons/lu'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { SiteShell } from '../../components/layout/SiteShell'
 import { Button } from '../../components/ui/button'
+import { DetailSkeleton } from '../../components/ui/LoadingSkeleton'
 import {
   useCreatePaymentOrder,
   useCreateReservation,
@@ -145,9 +146,7 @@ export function CheckoutPage() {
   if (event.isPending)
     return (
       <SiteShell>
-        <main role="status" className="mx-auto max-w-4xl px-4 py-24">
-          Loading checkout...
-        </main>
+        <DetailSkeleton label="Loading checkout" booking />
       </SiteShell>
     )
   if (!event.data)

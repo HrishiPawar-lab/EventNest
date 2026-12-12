@@ -11,6 +11,7 @@ import {
 import { Link, useParams } from 'react-router-dom'
 import { SiteShell } from '../../components/layout/SiteShell'
 import { Button } from '../../components/ui/button'
+import { DetailSkeleton } from '../../components/ui/LoadingSkeleton'
 import { eventDate, formatPrice, sampleEvents } from './catalog'
 import { useEvent, useEvents } from './api'
 import { EventCard, WishlistButton } from './EventCard'
@@ -28,9 +29,7 @@ export function EventDetailsPage() {
   if (eventQuery.isPending)
     return (
       <SiteShell>
-        <main role="status" className="mx-auto max-w-4xl px-4 py-24">
-          Loading event details...
-        </main>
+        <DetailSkeleton label="Loading event details" />
       </SiteShell>
     )
 

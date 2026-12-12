@@ -3,6 +3,7 @@ import { LuArrowLeft, LuArrowRight, LuTicket } from 'react-icons/lu'
 import { Link, useParams } from 'react-router-dom'
 import { SiteShell } from '../../components/layout/SiteShell'
 import { Button } from '../../components/ui/button'
+import { DetailSkeleton, ListSkeleton } from '../../components/ui/LoadingSkeleton'
 import { eventDate, formatPrice } from '../events/catalog'
 import { useTicket, useTickets } from './api'
 import { TicketQr } from './TicketQr'
@@ -21,9 +22,7 @@ export function MyTicketsPage() {
           Each purchased entry has its own ticket and QR credential.
         </p>
         {tickets.isPending && (
-          <p role="status" className="mt-8">
-            Loading your tickets...
-          </p>
+          <ListSkeleton label="Loading your tickets" className="mt-8 gap-4 md:grid-cols-2" />
         )}
         {tickets.isError && (
           <div role="alert" className="mt-8 rounded-xl border border-red-200 bg-white p-6">
@@ -56,7 +55,7 @@ export function MyTicketsPage() {
           </div>
         )}
         {tickets.isSuccess && tickets.data.data.length > 0 && (
-          <div className="mt-8 grid gap-4 md:grid-cols-2">
+          <div className="content-reveal mt-8 grid gap-4 md:grid-cols-2">
             {tickets.data.data.map((ticket) => (
               <article
                 key={ticket._id}
@@ -135,11 +134,7 @@ export function TicketDetailsPage() {
         >
           <LuArrowLeft aria-hidden="true" /> Back to my tickets
         </Link>
-        {ticket.isPending && (
-          <p role="status" className="mt-8">
-            Loading ticket...
-          </p>
-        )}
+        {ticket.isPending && <DetailSkeleton label="Loading ticket" />}
         {ticket.isError && (
           <div role="alert" className="mt-8 rounded-xl border border-red-200 bg-white p-6">
             <h1 className="text-xl font-semibold">Ticket unavailable</h1>
@@ -155,7 +150,7 @@ export function TicketDetailsPage() {
           </div>
         )}
         {ticket.data && (
-          <div className="mt-6 overflow-hidden rounded-xl border border-stone-200 bg-white">
+          <div className="content-reveal mt-6 overflow-hidden rounded-xl border border-stone-200 bg-white">
             {ticket.data.eventId?.imageUrl && (
               <img
                 src={ticket.data.eventId.imageUrl}

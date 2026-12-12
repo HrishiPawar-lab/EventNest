@@ -21,7 +21,6 @@ const ticketId = new mongoose.Types.ObjectId();
 const validUser = () => ({
   clerkId: 'user_example',
   email: 'PERSON@EXAMPLE.COM',
-  phoneNumber: '+14155552671',
 });
 
 const validVenue = () => ({
@@ -121,28 +120,14 @@ test('all eight models use the specified collection names and ObjectId reference
   }
 });
 
-test('user normalizes email, supports both roles, and rejects invalid contact data', async () => {
+test('user normalizes email, supports both roles, and rejects invalid data', async () => {
   const user = new User({ ...validUser(), roles: ['attendee', 'organizer'] });
   await user.validate();
   assert.equal(user.email, 'person@example.com');
   assert.deepEqual(user.roles, ['attendee', 'organizer']);
   assert.equal(user.verification.emailVerified, false);
-  assert.equal(user.verification.phoneVerified, false);
-  const userWithoutPhone = new User({
-    clerkId: 'user_no_phone',
-    email: 'no-phone@example.com',
-  });
-  await userWithoutPhone.validate();
-  assert.equal(userWithoutPhone.phoneNumber, undefined);
-  await assert.rejects(
-    new User({ ...validUser(), phoneNumber: '4155552671' }).validate(),
-  );
-  await assert.rejects(
-    new User({ ...validUser(), phoneNumber: '   ' }).validate(),
-  );
-  await assert.rejects(
-    new User({ ...validUser(), phoneNumber: null }).validate(),
-  );
+  assert.equal(User.schema.path('phoneNumber'), undefined);
+  assert.equal(User.schema.path('verification.phoneVerified'), undefined);
   await assert.rejects(
     new User({ ...validUser(), email: 'invalid' }).validate(),
   );
@@ -329,7 +314,6 @@ test('defaulted required state fields reject explicit null', async () => {
   const invalidDocuments = [
     new User({ ...validUser(), roles: null }),
     new User({ ...validUser(), verification: { emailVerified: null } }),
-    new User({ ...validUser(), verification: { phoneVerified: null } }),
     new User({ ...validUser(), accountStatus: null }),
     new Event({ ...validEvent(), eventType: null }),
     new Event({ ...validEvent(), status: null }),
@@ -358,16 +342,9 @@ test('index blueprint includes unique and query indexes without speculative TTL'
   for (const key of ['clerkId', 'email']) {
     assert.ok(hasIndex(User, { [key]: 1 }, { unique: true }));
   }
-  assert.ok(
-    hasIndex(
-      User,
-      { phoneNumber: 1 },
-      {
-        name: 'phoneNumber_unique_when_present',
-        unique: true,
-        partialFilterExpression: { phoneNumber: { $type: 'string' } },
-      },
-    ),
+  assert.equal(
+    User.schema.indexes().some(([keys]) => 'phoneNumber' in keys),
+    false,
   );
   assert.ok(hasIndex(Venue, { organizerId: 1 }));
   assert.ok(hasIndex(Venue, { 'address.city': 1 }));

@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { isE164, isEmail } from './validators.js';
+import { isEmail } from './validators.js';
 
 const userSchema = new mongoose.Schema(
   {
@@ -11,11 +11,6 @@ const userSchema = new mongoose.Schema(
       trim: true,
       lowercase: true,
       validate: { validator: isEmail, message: 'Invalid email address' },
-    },
-    phoneNumber: {
-      type: String,
-      trim: true,
-      validate: { validator: isE164, message: 'Phone number must be E.164' },
     },
     profilePicture: { type: String, trim: true },
     roles: {
@@ -37,7 +32,6 @@ const userSchema = new mongoose.Schema(
     },
     verification: {
       emailVerified: { type: Boolean, required: true, default: false },
-      phoneVerified: { type: Boolean, required: true, default: false },
     },
     accountStatus: {
       type: String,
@@ -51,13 +45,5 @@ const userSchema = new mongoose.Schema(
 
 userSchema.index({ clerkId: 1 }, { unique: true });
 userSchema.index({ email: 1 }, { unique: true });
-userSchema.index(
-  { phoneNumber: 1 },
-  {
-    name: 'phoneNumber_unique_when_present',
-    unique: true,
-    partialFilterExpression: { phoneNumber: { $type: 'string' } },
-  },
-);
 
 export const User = mongoose.model('User', userSchema);

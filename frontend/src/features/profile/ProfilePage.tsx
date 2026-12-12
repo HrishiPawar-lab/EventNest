@@ -3,7 +3,6 @@ import {
   LuArrowRight,
   LuHeart,
   LuMailCheck,
-  LuPhoneCall,
   LuSettings2,
   LuTicket,
   LuUserRound,
@@ -23,7 +22,7 @@ const shortcuts = [
   {
     to: '/settings',
     label: 'Account settings',
-    description: 'Personal details and contact',
+    description: 'Profile and security',
     icon: LuSettings2,
   },
 ]
@@ -31,7 +30,6 @@ const shortcuts = [
 export function ProfilePage() {
   const { user } = useUser()
   const email = user?.primaryEmailAddress?.emailAddress
-  const phoneVerified = user?.primaryPhoneNumber?.verification?.status === 'verified'
   return (
     <SiteShell>
       <main className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 lg:px-8">
@@ -57,20 +55,11 @@ export function ProfilePage() {
                 <p className="text-sm text-stone-500">{email || 'Email unavailable'}</p>
               </div>
             </div>
-            <div className="mt-7 grid gap-4 border-t border-stone-100 pt-6 sm:grid-cols-2">
+            <div className="mt-7 border-t border-stone-100 pt-6">
               <p className="flex items-center gap-3 text-sm">
                 <LuMailCheck aria-hidden="true" className="text-brand" /> Email verified
               </p>
-              <p className="flex items-center gap-3 text-sm">
-                <LuPhoneCall aria-hidden="true" className="text-brand" />{' '}
-                {phoneVerified ? 'Phone verified' : 'Phone not added (optional)'}
-              </p>
             </div>
-            {!phoneVerified && (
-              <Button asChild variant="outline" size="sm" className="mt-6">
-                <Link to="/verify-phone">Add a phone number</Link>
-              </Button>
-            )}
           </section>
           <aside className="rounded-xl bg-ink p-6 text-white">
             <p className="text-xs font-medium uppercase tracking-[0.18em] text-orange-200">

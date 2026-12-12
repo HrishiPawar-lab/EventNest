@@ -21,7 +21,7 @@ function localUser(roles = ['attendee']) {
     clerkId: 'clerk_user_1',
     roles,
     accountStatus: 'active',
-    verification: { emailVerified: true, phoneVerified: true },
+    verification: { emailVerified: true },
   };
 }
 

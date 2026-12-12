@@ -10,6 +10,8 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "seed:demo": "node scripts/seed-demo-events.js",
+    "migrate:remove-user-phone": "node scripts/remove-user-phone.js",
+    "migrate:backup-users": "node scripts/backup-users.js",
     "test": "node --test",
     "lint": "eslint .",
     "format": "prettier --write .",

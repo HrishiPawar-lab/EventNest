@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { Button } from '../../components/ui/button'
 import { Input } from '../../components/ui/input'
-import { clerkErrorMessage, phoneVerificationErrorMessage } from './clerkErrors'
+import { clerkErrorMessage } from './clerkErrors'
 
 const codeSchema = z.object({
   code: z.string().regex(/^\d{4,8}$/, 'Enter the code from your message'),
@@ -13,7 +13,6 @@ const codeSchema = z.object({
 type CodeValues = z.infer<typeof codeSchema>
 
 type VerificationCodeFormProps = {
-  kind: 'email' | 'phone'
   target: string
   onSend: () => Promise<unknown>
   onVerify: (code: string) => Promise<void>
@@ -21,7 +20,6 @@ type VerificationCodeFormProps = {
 }
 
 export function VerificationCodeForm({
-  kind,
   target,
   onSend,
   onVerify,
@@ -45,7 +43,7 @@ export function VerificationCodeForm({
       setSent(true)
       setFeedback('A new code is on its way.')
     } catch (cause) {
-      setError(kind === 'phone' ? phoneVerificationErrorMessage(cause) : clerkErrorMessage(cause))
+      setError(clerkErrorMessage(cause))
     } finally {
       setSending(false)
     }
@@ -57,14 +55,14 @@ export function VerificationCodeForm({
       await onVerify(code)
       setFeedback('Verified. Taking you back...')
     } catch (cause) {
-      setError(kind === 'phone' ? phoneVerificationErrorMessage(cause) : clerkErrorMessage(cause))
+      setError(clerkErrorMessage(cause))
     }
   }
 
   return (
     <div className="space-y-5">
       <p className="rounded-xl bg-sky-50 px-4 py-3 text-sm text-slate-700">
-        {kind === 'phone' ? 'Send a text to' : 'Send an email to'} <strong>{target}</strong>
+        Send an email to <strong>{target}</strong>
       </p>
       {!sent && (
         <Button onClick={send} disabled={sending} className="w-full">
@@ -74,20 +72,20 @@ export function VerificationCodeForm({
       {sent && (
         <form onSubmit={handleSubmit(verify)} className="space-y-4" noValidate>
           <div className="space-y-2">
-            <label htmlFor={`${kind}-code`} className="text-sm font-medium text-slate-800">
+            <label htmlFor="email-code" className="text-sm font-medium text-slate-800">
               Verification code
             </label>
             <Input
-              id={`${kind}-code`}
+              id="email-code"
               inputMode="numeric"
               autoComplete="one-time-code"
               placeholder="Enter your code"
               aria-invalid={Boolean(errors.code)}
-              aria-describedby={errors.code ? `${kind}-code-error` : undefined}
+              aria-describedby={errors.code ? 'email-code-error' : undefined}
               {...register('code')}
             />
             {errors.code && (
-              <p id={`${kind}-code-error`} className="text-sm text-red-700">
+              <p id="email-code-error" className="text-sm text-red-700">
                 {errors.code.message}
               </p>
             )}

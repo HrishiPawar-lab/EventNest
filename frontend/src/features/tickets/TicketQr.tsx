@@ -79,9 +79,13 @@ export function TicketQr({ ticket }: { ticket: Ticket }) {
           </p>
         </>
       ) : qr.isPending ? (
-        <p role="status" className="text-sm">
-          Loading secure QR...
-        </p>
+        <div role="status" aria-label="Loading secure QR" className="w-full">
+          <span className="sr-only">Loading secure QR...</span>
+          <div
+            aria-hidden="true"
+            className="mx-auto size-40 rounded-lg bg-stone-200 motion-safe:animate-pulse"
+          />
+        </div>
       ) : qr.isError ? (
         <>
           <p role="alert" className="text-sm text-red-700">

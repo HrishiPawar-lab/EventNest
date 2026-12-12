@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { LuArrowLeft, LuCalendarDays, LuMapPin, LuPlus, LuTicket } from 'react-icons/lu'
 import { Link, useParams } from 'react-router-dom'
 import { Button } from '../../components/ui/button'
+import { DetailSkeleton, ListSkeleton } from '../../components/ui/LoadingSkeleton'
 import { ApiRequestError } from '../../lib/api'
 import { eventDate, formatPrice } from '../events/catalog'
 import { useEventManagement, useOwnedEvent, useOwnedEvents, type OrganizerEvent } from './api'
@@ -106,7 +107,7 @@ export function OrganizerLiveEventsPage() {
             </Button>
           }
         />
-        {events.isPending && <p role="status">Loading your events...</p>}
+        {events.isPending && <ListSkeleton label="Loading your events" />}
         {events.isError && <LoadError error={events.error} retry={() => void events.refetch()} />}
         {events.isSuccess && events.data.data.length === 0 && (
           <div role="status" className="rounded-xl border border-stone-200 bg-white p-8">
@@ -168,7 +169,7 @@ export function OrganizerLiveEventDetailPage() {
         >
           <LuArrowLeft aria-hidden="true" /> My events
         </Link>
-        {event.isPending && <p role="status">Loading event...</p>}
+        {event.isPending && <DetailSkeleton label="Loading event" />}
         {event.isError && (
           <LoadError error={event.error} retry={() => void event.refetch()} detail />
         )}

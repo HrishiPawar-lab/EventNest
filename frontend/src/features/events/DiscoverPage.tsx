@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
 import { SiteShell } from '../../components/layout/SiteShell'
 import { Button } from '../../components/ui/button'
+import { EventGridSkeleton } from '../../components/ui/LoadingSkeleton'
 import { categories, type Event } from './catalog'
 import { useEvents } from './api'
 import { CategoryIcon, EventCard } from './EventCard'
@@ -14,7 +15,7 @@ type SearchValues = z.infer<typeof searchSchema>
 
 function EventRail({ events }: { events: Event[] }) {
   return (
-    <div className="-mr-4 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 pr-4 sm:mr-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pr-0 lg:grid-cols-4">
+    <div className="content-reveal -mr-4 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 pr-4 sm:mr-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pr-0 lg:grid-cols-4">
       {events.map((event) => (
         <div
           key={event.id}
@@ -108,11 +109,7 @@ export function DiscoverPage() {
               Explore all <LuArrowRight aria-hidden="true" />
             </Link>
           </div>
-          {events.isPending && (
-            <p role="status" className="py-12 text-stone-600">
-              Loading events...
-            </p>
-          )}
+          {events.isPending && <EventGridSkeleton />}
           {events.isError && (
             <div role="alert" className="rounded-xl border border-red-200 bg-white p-6">
               <p>Events could not be loaded. {events.error.message}</p>
@@ -162,7 +159,7 @@ export function DiscoverPage() {
           </div>
         </section>
 
-        {more.length > 0 && (
+        {(more.length > 0 || events.isPending) && (
           <section className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8">
             <div className="mb-5 flex items-end justify-between gap-4">
               <div>
@@ -174,7 +171,7 @@ export function DiscoverPage() {
                 </h2>
               </div>
             </div>
-            <EventRail events={more} />
+            {events.isPending ? <EventGridSkeleton /> : <EventRail events={more} />}
           </section>
         )}
       </main>

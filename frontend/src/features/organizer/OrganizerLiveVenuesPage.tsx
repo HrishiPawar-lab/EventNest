@@ -6,6 +6,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { z } from 'zod'
 import { Button } from '../../components/ui/button'
 import { Input } from '../../components/ui/input'
+import { DetailSkeleton, ListSkeleton } from '../../components/ui/LoadingSkeleton'
 import { ApiRequestError } from '../../lib/api'
 import {
   useOwnedVenue,
@@ -128,7 +129,7 @@ export function OrganizerLiveVenuesPage() {
             </Button>
           }
         />
-        {venues.isPending && <p role="status">Loading your venues...</p>}
+        {venues.isPending && <ListSkeleton label="Loading your venues" />}
         {venues.isError && (
           <div role="alert" className="rounded-xl border border-stone-200 bg-white p-6">
             <p>{venues.error.message}</p>
@@ -264,7 +265,7 @@ export function OrganizerLiveVenueForm() {
           title={venueId ? 'Edit venue' : 'Create a venue'}
           description="Add the location and capacity guests will see on your events."
         />
-        {venueId && venue.isPending && <p role="status">Loading venue...</p>}
+        {venueId && venue.isPending && <DetailSkeleton label="Loading venue" />}
         {venueId && venue.isError && (
           <p role="alert" className="rounded-xl border border-red-200 bg-white p-6">
             {venue.error.message}

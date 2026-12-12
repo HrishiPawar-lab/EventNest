@@ -13,10 +13,3 @@ export function clerkErrorMessage(error: unknown) {
   const first = firstClerkError(error)
   return first?.longMessage || first?.message || 'Something went wrong. Please try again.'
 }
-
-export function phoneVerificationErrorMessage(error: unknown) {
-  if (firstClerkError(error)?.code === 'unsupported_country_code') {
-    return 'SMS verification is unavailable for this number. You can continue without adding a phone number.'
-  }
-  return clerkErrorMessage(error)
-}

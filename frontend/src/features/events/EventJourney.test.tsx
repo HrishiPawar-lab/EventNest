@@ -52,6 +52,14 @@ describe('public event journey', () => {
     vi.unstubAllEnvs()
   })
 
+  it('shows a loading layout until events arrive', async () => {
+    renderJourney('/explore')
+    expect(screen.getByRole('status', { name: 'Loading events' })).toBeTruthy()
+    expect(screen.getByText('Finding events...')).toBeTruthy()
+    expect(await screen.findByRole('link', { name: 'View Afterglow Live' })).toBeTruthy()
+    expect(screen.queryByRole('status', { name: 'Loading events' })).toBeNull()
+  })
+
   it('searches published events and shows a useful empty state', async () => {
     const user = userEvent.setup()
     renderJourney()

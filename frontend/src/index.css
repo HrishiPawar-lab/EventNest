@@ -34,3 +34,20 @@ select,
 textarea {
   font: inherit;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes content-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .content-reveal {
+    animation: content-reveal 220ms ease-out both;
+  }
+}

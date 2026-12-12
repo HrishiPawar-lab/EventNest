@@ -13,7 +13,7 @@ import {
 } from './returnTo'
 
 function isVerificationRoute(pathname: string) {
-  return pathname === '/verify-email' || pathname === '/verify-phone'
+  return pathname === '/verify-email'
 }
 
 function isSignInOrSignUpRoute(pathname: string) {

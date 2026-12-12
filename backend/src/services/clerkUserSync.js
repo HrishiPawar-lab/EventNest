@@ -1,5 +1,5 @@
 import { User } from '../models/User.js';
-import { isE164, isEmail } from '../models/validators.js';
+import { isEmail } from '../models/validators.js';
 
 export class InvalidWebhookPayloadError extends Error {}
 
@@ -19,14 +19,8 @@ function mappedFields(clerkUser) {
     clerkUser.emailAddresses,
     clerkUser.primaryEmailAddressId,
   );
-  const phoneContact = primaryContact(
-    clerkUser.phoneNumbers,
-    clerkUser.primaryPhoneNumberId,
-  );
   const email = trimmedString(emailContact?.emailAddress).toLowerCase();
-  const phoneNumber = trimmedString(phoneContact?.phoneNumber);
   const validEmail = isEmail(email);
-  const validPhone = isE164(phoneNumber);
   const name =
     [clerkUser.firstName, clerkUser.lastName]
       .map(trimmedString)
@@ -37,14 +31,10 @@ function mappedFields(clerkUser) {
   const fields = {
     'verification.emailVerified':
       validEmail && emailContact.verification?.status === 'verified',
-    'verification.phoneVerified':
-      validPhone && phoneContact.verification?.status === 'verified',
   };
   const unset = {};
 
   if (validEmail) fields.email = email;
-  if (validPhone) fields.phoneNumber = phoneNumber;
-  else unset.phoneNumber = '';
   if (name) fields.name = name;
   else unset.name = '';
   if (profilePicture) fields.profilePicture = profilePicture;

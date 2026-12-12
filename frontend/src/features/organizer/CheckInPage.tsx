@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form'
 import { LuShieldCheck } from 'react-icons/lu'
 import { z } from 'zod'
 import { Button } from '../../components/ui/button'
+import { ListSkeleton } from '../../components/ui/LoadingSkeleton'
 import { eventDate } from '../events/catalog'
 import { useCheckIn, useOrganizerEvents } from './api'
 import { OrganizerHeading, OrganizerShell } from './OrganizerShell'
@@ -38,7 +39,7 @@ export function CheckInPage() {
           title="QR check-in"
           description="Validate each entry against the live ticket record."
         />
-        {events.isPending && <p role="status">Loading your published events...</p>}
+        {events.isPending && <ListSkeleton label="Loading your published events" count={1} />}
         {events.isError && (
           <div role="alert" className="rounded-xl border border-red-200 bg-white p-6">
             <p>{events.error.message}</p>

@@ -8,7 +8,7 @@ const verifiedUser = {
   _id: 'local-user-id',
   clerkId: 'user_123',
   accountStatus: 'active',
-  verification: { emailVerified: true, phoneVerified: true },
+  verification: { emailVerified: true },
 };
 
 async function startTestServer(t, app) {
@@ -108,27 +108,18 @@ test('suspended and deactivated users return 403', async (t) => {
   }
 });
 
-test('verified email grants access with no phone or an unverified phone', async (t) => {
-  for (const verification of [
-    { emailVerified: true, phoneVerified: false },
-    { emailVerified: true },
-  ]) {
-    const harness = await authHarness(t, {
-      auth: { isAuthenticated: true, userId: 'user_123' },
-      user: { ...verifiedUser, verification },
-    });
-    const response = await harness.request();
-    assert.equal(response.status, 200);
-    assert.deepEqual(await response.json(), { userId: 'local-user-id' });
-  }
+test('verified email grants access', async (t) => {
+  const harness = await authHarness(t, {
+    auth: { isAuthenticated: true, userId: 'user_123' },
+    user: verifiedUser,
+  });
+  const response = await harness.request();
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { userId: 'local-user-id' });
 });
 
 test('unverified email still denies access', async (t) => {
-  for (const verification of [
-    { emailVerified: false, phoneVerified: true },
-    { emailVerified: false, phoneVerified: false },
-    undefined,
-  ]) {
+  for (const verification of [{ emailVerified: false }, undefined]) {
     const harness = await authHarness(t, {
       auth: { isAuthenticated: true, userId: 'user_123' },
       user: { ...verifiedUser, verification },
