@@ -2,7 +2,9 @@ import type { HTMLAttributes } from 'react'
 import { cn } from '../../lib/utils'
 
 function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('rounded-xl border border-stone-200 bg-white', className)} {...props} />
+  return (
+    <div className={cn('rounded-xl border border-stone-200 bg-surface', className)} {...props} />
+  )
 }
 
 function CardHeader({ className, ...props }: HTMLAttributes<HTMLDivElement>) {

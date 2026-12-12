@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { loadConfig } from '../src/config.js';
 import { loadClerkConfig } from '../src/config/clerk.js';
+import { loadRedisConfig } from '../src/config/redis.js';
 import {
   configureCloudinary,
   loadCloudinaryConfig,
@@ -30,8 +31,37 @@ test('loads a valid MongoDB URI and default port', () => {
       },
       cloudinary: null,
       razorpay: null,
+      redis: null,
     },
   );
+});
+
+test('Redis config is optional and accepts Redis URLs without exposing credentials', () => {
+  assert.equal(loadRedisConfig({}), null);
+  assert.deepEqual(
+    loadRedisConfig({ REDIS_URL: ' redis://localhost:6379/0 ' }),
+    {
+      url: 'redis://localhost:6379/0',
+    },
+  );
+  assert.deepEqual(
+    loadRedisConfig({ REDIS_URL: 'rediss://:secret@host:6380' }),
+    {
+      url: 'rediss://:secret@host:6380',
+    },
+  );
+  for (const url of [
+    'http://localhost:6379',
+    'redis://',
+    'redis://localhost:invalid',
+    'redis://:sensitive@',
+  ]) {
+    assert.throws(
+      () => loadRedisConfig({ REDIS_URL: url }),
+      (error) =>
+        error.message === 'REDIS_URL must be a valid redis:// or rediss:// URL',
+    );
+  }
 });
 
 test('accepts only one configured frontend origin', () => {

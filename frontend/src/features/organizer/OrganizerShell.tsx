@@ -29,7 +29,7 @@ export function OrganizerShell({
 }) {
   return (
     <div className="min-h-screen bg-paper text-ink lg:flex">
-      <aside className="bg-ink text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-56 lg:shrink-0 lg:flex-col">
+      <aside className="border-r border-white/10 bg-[#0d1015] text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-56 lg:shrink-0 lg:flex-col">
         <div className="flex items-center justify-between px-5 py-4 lg:px-5 lg:py-6">
           <Brand light />
           <Link to="/" className="text-xs text-white/65 hover:text-white lg:hidden">
@@ -52,7 +52,7 @@ export function OrganizerShell({
               }
               end={end}
               className={({ isActive }) =>
-                `flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${isActive ? 'bg-brand text-white' : 'text-white/70 hover:bg-white/10 hover:text-white'}`
+                `flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${isActive ? 'bg-brand text-black' : 'text-white/70 hover:bg-white/10 hover:text-white'}`
               }
             >
               <Icon aria-hidden="true" className="size-4" /> {label}
@@ -70,7 +70,7 @@ export function OrganizerShell({
       </aside>
       <div className="min-w-0 flex-1">
         {preview && (
-          <div className="border-b border-orange-100 bg-orange-50 px-5 py-1.5 text-[11px] font-normal text-stone-600">
+          <div className="border-b border-stone-200 bg-stone-50 px-5 py-1.5 text-[11px] font-normal text-stone-500">
             Organizer workspace preview · sample data only · no changes are saved
           </div>
         )}

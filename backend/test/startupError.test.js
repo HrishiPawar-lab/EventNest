@@ -54,3 +54,18 @@ test('classifies port conflicts and keeps unknown errors private', () => {
     /sk_test_private/,
   );
 });
+
+test('classifies Redis failures without exposing connection URLs', () => {
+  const secret = 'redis://:secret@private.example:6379';
+  assert.equal(
+    getStartupFailureMessage(
+      new Error('REDIS_URL must be a valid redis:// or rediss:// URL'),
+    ),
+    'EventNest API configuration error: REDIS_URL must be a valid redis:// or rediss:// URL',
+  );
+  const message = getStartupFailureMessage(
+    new Error('Redis could not be reached', { cause: new Error(secret) }),
+  );
+  assert.match(message, /Redis could not be reached/);
+  assert.doesNotMatch(message, /secret|private\.example/);
+});

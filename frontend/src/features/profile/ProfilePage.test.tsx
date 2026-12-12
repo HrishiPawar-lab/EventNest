@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
@@ -59,6 +59,33 @@ describe('account session controls', () => {
     renderProfile()
     expect(screen.getByText('Email verified')).toBeTruthy()
     expect(screen.queryByText(/phone/i)).toBeNull()
+  })
+
+  it('turns the header into a floating glass bar after scrolling', () => {
+    Object.defineProperty(window, 'scrollY', { configurable: true, writable: true, value: 0 })
+    renderProfile()
+    const header = screen.getByRole('banner')
+    expect(header.getAttribute('data-compact')).toBe('false')
+    window.scrollY = 100
+    fireEvent.scroll(window)
+    expect(header.getAttribute('data-compact')).toBe('true')
+    expect(header.querySelector('.translate-y-3')).toBeTruthy()
+    window.scrollY = 0
+    fireEvent.scroll(window)
+    expect(header.getAttribute('data-compact')).toBe('false')
+  })
+
+  it('keeps the account name out of the header and opens its menu on hover', async () => {
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: true }))
+    renderProfile()
+    const summary = screen.getByLabelText('Account menu')
+    expect(summary.textContent).not.toContain('Ada')
+    const menu = summary.closest('details')
+    expect(menu).toBeTruthy()
+    fireEvent.mouseEnter(menu!)
+    expect(await screen.findByRole('link', { name: 'My profile' })).toBeTruthy()
+    fireEvent.mouseLeave(menu!)
+    expect(menu!.open).toBe(false)
   })
 
   it('shows a recoverable error when Clerk sign-out fails', async () => {

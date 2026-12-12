@@ -3,16 +3,13 @@ import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { LuSearch, LuSlidersHorizontal, LuX } from 'react-icons/lu'
 import { useSearchParams } from 'react-router-dom'
-import { z } from 'zod'
 import { SiteShell } from '../../components/layout/SiteShell'
 import { Button } from '../../components/ui/button'
 import { EventGridSkeleton } from '../../components/ui/LoadingSkeleton'
 import { categories } from './catalog'
 import { useEvents } from './api'
 import { EventCard } from './EventCard'
-
-const searchSchema = z.object({ query: z.string().trim().max(100) })
-type SearchValues = z.infer<typeof searchSchema>
+import { searchSchema, type SearchValues } from './searchSchema'
 
 export function ExplorePage({ searchResults = false }: { searchResults?: boolean }) {
   const [filtersOpen, setFiltersOpen] = useState(false)
@@ -83,7 +80,7 @@ export function ExplorePage({ searchResults = false }: { searchResults?: boolean
             type="button"
             aria-pressed={!category}
             onClick={() => update('category', '')}
-            className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium ${!category ? 'border-brand bg-orange-50 text-brand-dark' : 'border-stone-200 bg-white text-stone-600 hover:border-stone-400'}`}
+            className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${!category ? 'bg-brand/15 text-brand' : 'bg-surface text-stone-600 hover:bg-stone-100 hover:text-ink'}`}
           >
             All events
           </button>
@@ -93,7 +90,7 @@ export function ExplorePage({ searchResults = false }: { searchResults?: boolean
               type="button"
               aria-pressed={category === item}
               onClick={() => update('category', item)}
-              className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium ${category === item ? 'border-brand bg-orange-50 text-brand-dark' : 'border-stone-200 bg-white text-stone-600 hover:border-stone-400'}`}
+              className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${category === item ? 'bg-brand/15 text-brand' : 'bg-surface text-stone-600 hover:bg-stone-100 hover:text-ink'}`}
             >
               {item}
             </button>
@@ -111,7 +108,7 @@ export function ExplorePage({ searchResults = false }: { searchResults?: boolean
           </span>
           <span className="text-brand">{filtersOpen ? 'Hide' : 'Show'}</span>
         </button>
-        <div className="grid gap-6 lg:grid-cols-[210px_minmax(0,1fr)]">
+        <div className="grid gap-6 lg:grid-cols-[272px_minmax(0,1fr)]">
           <aside
             id="event-filters"
             className={`h-fit rounded-xl border border-stone-200 bg-white p-4 lg:sticky lg:top-20 ${filtersOpen ? '' : 'hidden lg:block'}`}
@@ -239,7 +236,7 @@ export function ExplorePage({ searchResults = false }: { searchResults?: boolean
               </div>
             )}
             {events.isSuccess && visible.length ? (
-              <div className="content-reveal grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                 {visible.map((event) => (
                   <EventCard key={event.id} event={event} />
                 ))}

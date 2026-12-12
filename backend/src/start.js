@@ -3,6 +3,7 @@ import { clerkMiddleware, createClerkClient } from '@clerk/express';
 import { createApp } from './app.js';
 import { configureCloudinary } from './config/cloudinary.js';
 import { startReservationExpiryWorker } from './features/reservations/worker.js';
+import { connectRedis as connectRedisClient } from './config/redis.js';
 
 export async function startServer(
   config,
@@ -10,6 +11,8 @@ export async function startServer(
     connect = (uri) =>
       mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 }),
     disconnect = () => mongoose.disconnect(),
+    connectRedis = connectRedisClient,
+    disconnectRedis = (client) => client.quit(),
     makeClerkMiddleware = clerkMiddleware,
     configureMedia = configureCloudinary,
     startExpiryWorker = startReservationExpiryWorker,
@@ -18,7 +21,9 @@ export async function startServer(
   if (config.cloudinary) configureMedia(config.cloudinary);
   await connect(config.mongodbUri);
 
+  let redisClient;
   try {
+    if (config.redis) redisClient = await connectRedis(config.redis);
     return await new Promise((resolve, reject) => {
       const clerkClient = config.clerk?.secretKey
         ? createClerkClient({ secretKey: config.clerk.secretKey })
@@ -44,21 +49,32 @@ export async function startServer(
         server.off('error', onError);
         const stopExpiryWorker = startExpiryWorker();
         server.once('close', stopExpiryWorker);
+        server.redisClient = redisClient;
         resolve(server);
       };
       server.once('listening', onListening);
       server.once('error', onError);
     });
   } catch (startError) {
+    const cleanupErrors = [];
+    if (redisClient) {
+      try {
+        await disconnectRedis(redisClient);
+      } catch (error) {
+        cleanupErrors.push(error);
+      }
+    }
     try {
       await disconnect();
     } catch (disconnectError) {
-      throw new AggregateError(
-        [startError, disconnectError],
-        'Server startup and MongoDB cleanup failed',
-        { cause: disconnectError },
-      );
+      cleanupErrors.push(disconnectError);
     }
+    if (cleanupErrors.length)
+      throw new AggregateError(
+        [startError, ...cleanupErrors],
+        'Server startup and connection cleanup failed',
+        { cause: startError },
+      );
     throw startError;
   }
 }

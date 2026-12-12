@@ -12,6 +12,8 @@ V1 events are in-person and each event has one physical venue, as specified in t
 
 The frontend deployment target is Vercel; the backend target is Render or AWS EC2. A separate mobile client has not been specified.
 
+The backend can connect to Redis when `REDIS_URL` is configured, and BullMQ and ioredis are installed for future background jobs. Redis is an additional service to provision and monitor; MongoDB remains the source of truth for reservations, inventory, and payments. No BullMQ jobs or workers are running yet, and the existing reservation expiry worker remains in place. This prepares queue infrastructure without changing ticketing behavior or the eight-collection data model.
+
 ## Application boundaries
 
 - **Frontend:** event discovery, organizer management, checkout, tickets, and dashboards. It renders backend state and does not decide payment or ticket validity.

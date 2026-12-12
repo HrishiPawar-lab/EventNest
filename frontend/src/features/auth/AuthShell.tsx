@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { LuArrowLeft } from 'react-icons/lu'
 import { Link } from 'react-router-dom'
 import { Brand } from '../../components/layout/SiteShell'
+import { EventAurora } from '../../components/effects/EventAurora'
 
 export function AuthShell({
   children,
@@ -23,13 +24,9 @@ export function AuthShell({
       </header>
 
       <main className="mx-auto grid w-full max-w-[1280px] gap-6 px-4 pb-12 pt-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_440px] lg:items-stretch lg:gap-8 lg:px-8 lg:pt-8">
-        <div className="relative flex min-h-60 flex-col justify-end overflow-hidden rounded-xl bg-ink p-7 text-white sm:p-9 lg:min-h-[560px]">
-          <img
-            src="/images/concert.jpg"
-            alt="Audience enjoying a live concert"
-            className="absolute inset-0 size-full object-cover opacity-55"
-          />
-          <div className="relative">
+        <div className="aurora-stage flex min-h-60 flex-col justify-end rounded-2xl p-7 text-white sm:p-9 lg:min-h-[560px]">
+          <EventAurora />
+          <div className="relative z-10">
             <p className="mb-3 text-xs font-medium uppercase tracking-[0.14em] text-orange-200">
               {eyebrow}
             </p>

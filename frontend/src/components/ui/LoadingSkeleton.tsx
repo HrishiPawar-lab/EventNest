@@ -21,13 +21,15 @@ export function EventGridSkeleton({
       <span className="sr-only">Loading events...</span>
       <div aria-hidden="true" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: count }, (_, index) => (
-          <div key={index} className="overflow-hidden rounded-xl border border-stone-200 bg-white">
-            <Block className="aspect-[3/4] w-full rounded-none" />
+          <div key={index} className="overflow-hidden rounded-xl bg-white">
+            <Block className="aspect-[4/5] w-full rounded-none" />
             <div className="space-y-3 p-4">
-              <Block className="h-3 w-1/2" />
-              <Block className="h-5 w-4/5" />
-              <Block className="h-4 w-2/3" />
-              <Block className="mt-5 h-4 w-1/3" />
+              <Block className="h-3 w-1/4" />
+              <Block className="h-6 w-4/5" />
+              <div className="flex justify-between gap-3 pt-1">
+                <Block className="h-4 w-1/2" />
+                <Block className="h-5 w-1/4" />
+              </div>
             </div>
           </div>
         ))}

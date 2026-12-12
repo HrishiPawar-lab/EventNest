@@ -106,7 +106,7 @@ export function TicketQr({ ticket }: { ticket: Ticket }) {
             ref={target}
             role="img"
             aria-label={`Entry QR code for ticket ${ticket.ticketNumber}`}
-            className="rounded-md bg-white p-3"
+            className="rounded-md bg-[#fff] p-3"
           />
           {renderError && (
             <div role="alert" className="mt-3 text-sm text-red-700">

@@ -1,28 +1,19 @@
 import { useAuth } from '@clerk/react'
 import { useState } from 'react'
-import {
-  LuCalendarDays,
-  LuCpu,
-  LuHeart,
-  LuMapPin,
-  LuMusic2,
-  LuPalette,
-  LuTicket,
-  LuTrophy,
-  LuUtensils,
-  LuWrench,
-} from 'react-icons/lu'
+import { LuCalendarDays, LuHeart } from 'react-icons/lu'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { signInPathFor } from '../auth/returnTo'
-import { eventDate, formatPrice, type Event, type EventCategory } from './catalog'
+import { eventDate, formatPrice, type Event } from './catalog'
 import { useWishlist } from './wishlist'
 
 export function WishlistButton({
   eventId,
   className = '',
+  borderless = false,
 }: {
   eventId: string
   className?: string
+  borderless?: boolean
 }) {
   const { isSignedIn } = useAuth()
   const { ids, toggle, isChanging } = useWishlist()
@@ -50,7 +41,7 @@ export function WishlistButton({
           aria-busy={isChanging}
           disabled={isChanging}
           onClick={onClick}
-          className="inline-flex size-9 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-700 transition-colors hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          className={`inline-flex size-9 items-center justify-center rounded-full transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${borderless ? 'bg-[#0b0e13dd] text-white' : 'border border-stone-200 bg-white text-stone-700 hover:border-brand'}`}
         >
           <LuHeart
             aria-hidden="true"
@@ -70,68 +61,42 @@ export function WishlistButton({
   )
 }
 
-const categoryIcons = {
-  Music: LuMusic2,
-  Food: LuUtensils,
-  Arts: LuPalette,
-  Sports: LuTrophy,
-  Technology: LuCpu,
-  Workshops: LuWrench,
-} satisfies Record<EventCategory, typeof LuMusic2>
-
-export function CategoryIcon({ category }: { category: string }) {
-  const Icon = categoryIcons[category as EventCategory] ?? LuTicket
-  return <Icon aria-hidden="true" className="size-4 shrink-0" />
-}
-
 export function EventCard({ event }: { event: Event }) {
   return (
-    <article className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-stone-200 bg-white transition-[border-color,box-shadow] duration-200 hover:border-stone-300 hover:shadow-sm">
-      <div className="relative aspect-[3/4] overflow-hidden bg-stone-100">
+    <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-2xl bg-surface">
+      <div className="relative aspect-[4/5] overflow-hidden bg-stone-100">
         <Link
           to={`/events/${event.id}`}
           aria-label={`View ${event.title}`}
-          className="block size-full"
+          className="block size-full focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand"
         >
           {event.image ? (
-            <img
-              src={event.image}
-              alt=""
-              loading="lazy"
-              className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-            />
+            <img src={event.image} alt="" loading="lazy" className="size-full object-cover" />
           ) : (
             <span className="flex size-full items-center justify-center bg-stone-200 text-stone-500">
               <LuCalendarDays aria-hidden="true" className="size-10" />
             </span>
           )}
         </Link>
-        <WishlistButton eventId={event.id} className="absolute right-3 top-3" />
-        <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-md bg-white px-2.5 py-1 text-xs font-medium text-ink">
-          <CategoryIcon category={event.category} /> {event.category}
-        </span>
+        <WishlistButton eventId={event.id} borderless className="absolute right-3 top-3" />
       </div>
-      <div className="flex flex-1 flex-col px-4 pb-4 pt-3">
-        <p className="flex items-center gap-1.5 text-xs font-medium text-brand-dark">
-          <LuCalendarDays aria-hidden="true" className="size-3.5 shrink-0" />
-          {eventDate(event.date)} · {event.time}
+      <div className="flex flex-1 flex-col p-4">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">
+          {event.category}
         </p>
         <Link
           to={`/events/${event.id}`}
-          className="mt-2 line-clamp-2 min-h-11 text-[16px] font-semibold leading-[1.4] text-ink hover:text-brand"
+          className="mt-1.5 line-clamp-2 text-lg font-semibold leading-[1.4] tracking-tight text-ink hover:text-brand focus-visible:outline-2 focus-visible:outline-brand"
         >
           {event.title}
         </Link>
-        <p className="mb-3 mt-1 flex items-start gap-1.5 text-[13px] leading-5 text-stone-600">
-          <LuMapPin aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
-          <span className="line-clamp-1">
-            {event.venue}, {event.city}
-          </span>
-        </p>
-        <div className="mt-auto flex items-baseline gap-1.5 border-t border-stone-100 pt-3 text-stone-600">
-          <LuTicket aria-hidden="true" className="size-4 shrink-0 text-brand" />
-          <span className="text-sm font-medium text-ink">{formatPrice(event.price)}</span>
-          <span className="text-xs">per ticket</span>
+        <div className="mt-auto flex items-end justify-between gap-3 pt-3">
+          <p className="min-w-0 line-clamp-1 text-[13px] leading-5 text-stone-500">
+            {eventDate(event.date)} · {event.time}
+          </p>
+          <p className="shrink-0 text-lg font-semibold leading-6 text-brand">
+            {formatPrice(event.price)}
+          </p>
         </div>
       </div>
     </article>

@@ -1,21 +1,16 @@
-import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
-import { LuArrowRight, LuMapPin, LuSearch, LuSparkles } from 'react-icons/lu'
-import { Link, useNavigate } from 'react-router-dom'
-import { z } from 'zod'
+import { LuArrowRight, LuMapPin } from 'react-icons/lu'
+import { Link } from 'react-router-dom'
 import { SiteShell } from '../../components/layout/SiteShell'
 import { Button } from '../../components/ui/button'
 import { EventGridSkeleton } from '../../components/ui/LoadingSkeleton'
-import { categories, type Event } from './catalog'
+import { EventAurora } from '../../components/effects/EventAurora'
+import { type Event } from './catalog'
 import { useEvents } from './api'
-import { CategoryIcon, EventCard } from './EventCard'
-
-const searchSchema = z.object({ query: z.string().trim().max(100) })
-type SearchValues = z.infer<typeof searchSchema>
+import { EventCard } from './EventCard'
 
 function EventRail({ events }: { events: Event[] }) {
   return (
-    <div className="content-reveal -mr-4 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 pr-4 sm:mr-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pr-0 lg:grid-cols-4">
+    <div className="-mr-4 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 pr-4 sm:mr-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pr-0 lg:grid-cols-4">
       {events.map((event) => (
         <div
           key={event.id}
@@ -32,67 +27,41 @@ export function DiscoverPage() {
   const events = useEvents()
   const highlights = events.data?.data.slice(0, 4) ?? []
   const more = events.data?.data.slice(4, 8) ?? []
-  const navigate = useNavigate()
-  const { register, handleSubmit } = useForm<SearchValues>({
-    resolver: zodResolver(searchSchema),
-    defaultValues: { query: '' },
-  })
-  const search = handleSubmit(({ query }) => {
-    navigate(query ? `/search?q=${encodeURIComponent(query)}` : '/explore')
-  })
 
   return (
     <SiteShell>
       <main>
-        <section className="relative isolate overflow-hidden bg-ink text-white">
-          <img
-            src="/images/concert.jpg"
-            alt=""
-            className="absolute inset-0 -z-10 size-full object-cover opacity-55"
-          />
-          <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-18">
-            <p className="mb-4 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-orange-200">
-              <LuSparkles aria-hidden="true" /> Experiences worth showing up for
-            </p>
-            <h1 className="max-w-2xl text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">
-              Discover unforgettable <span className="text-brand">events.</span>
-            </h1>
-            <p className="mt-4 max-w-lg text-[15px] leading-6 text-white/85 sm:text-base">
-              The best nights, new ideas, great food, and everything in between. Find your next
-              moment here.
-            </p>
-            <form
-              onSubmit={search}
-              role="search"
-              className="mt-7 flex max-w-xl items-center rounded-lg bg-white p-1.5 text-ink focus-within:ring-2 focus-within:ring-brand"
-            >
-              <LuSearch aria-hidden="true" className="ml-3 size-5 shrink-0 text-stone-500" />
-              <input
-                {...register('query')}
-                aria-label="Search events"
-                placeholder="Search events"
-                maxLength={100}
-                className="min-w-0 flex-1 px-3 py-2 text-[15px] outline-none"
-              />
-              <Button type="submit" size="sm">
-                Search <LuArrowRight aria-hidden="true" />
-              </Button>
-            </form>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {categories.slice(0, 5).map((category) => (
-                <Link
-                  key={category}
-                  to={`/explore?category=${encodeURIComponent(category)}`}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/40 px-3 py-1.5 text-xs font-medium text-white hover:border-brand hover:bg-brand"
+        <section className="mx-auto max-w-[1600px] px-3 pt-4 sm:px-5 lg:px-6">
+          <div className="aurora-stage rounded-[28px] text-white">
+            <EventAurora />
+            <div className="relative z-10 mx-auto flex min-h-[640px] max-w-5xl flex-col items-center justify-center px-5 py-20 text-center sm:min-h-[690px] sm:px-8">
+              <h1 className="max-w-3xl text-3xl font-medium leading-[1.1] tracking-[-0.04em] sm:text-5xl lg:text-[54px]">
+                Discover unforgettable <span className="text-brand">events.</span>
+              </h1>
+              <p className="mt-5 max-w-xl text-[15px] leading-7 text-stone-600 sm:text-lg">
+                The best nights, new ideas, great food, and everything in between. Find your next
+                moment here.
+              </p>
+              <div className="mt-9 flex flex-wrap justify-center gap-3">
+                <Button asChild size="lg" className="rounded-full px-7">
+                  <Link to="/explore">
+                    Explore events <LuArrowRight aria-hidden="true" />
+                  </Link>
+                </Button>
+                <Button
+                  asChild
+                  variant="outline"
+                  size="lg"
+                  className="rounded-full border-white/25 bg-white/5 px-7 text-white hover:bg-white/10"
                 >
-                  <CategoryIcon category={category} /> {category}
-                </Link>
-              ))}
+                  <Link to="/become-organizer">Host an event</Link>
+                </Button>
+              </div>
             </div>
           </div>
         </section>
 
-        <section className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8">
+        <section className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
           <div className="mb-5 flex items-end justify-between gap-4">
             <div>
               <p className="mb-2 text-xs font-medium uppercase tracking-[0.18em] text-brand">
@@ -137,8 +106,8 @@ export function DiscoverPage() {
           </Link>
         </section>
 
-        <section className="border-y border-stone-200 bg-white">
-          <div className="mx-auto grid max-w-[1440px] gap-6 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_auto] lg:items-center lg:px-8">
+        <section className="bg-white">
+          <div className="mx-auto grid max-w-[1440px] gap-6 px-4 py-14 sm:px-6 sm:py-16 lg:grid-cols-[1fr_auto] lg:items-center lg:px-8">
             <div>
               <p className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-brand">
                 <LuMapPin aria-hidden="true" /> Around you
@@ -160,7 +129,7 @@ export function DiscoverPage() {
         </section>
 
         {(more.length > 0 || events.isPending) && (
-          <section className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8">
+          <section className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
             <div className="mb-5 flex items-end justify-between gap-4">
               <div>
                 <p className="mb-2 text-xs font-medium uppercase tracking-[0.18em] text-brand">

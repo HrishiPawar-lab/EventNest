@@ -88,3 +88,90 @@ test('closes MongoDB connection when HTTP port is already in use', async () => {
     );
   }
 });
+
+test('connects configured Redis before listening and closes it on startup failure', async () => {
+  const calls = [];
+  const redisConfig = { url: 'redis://localhost:6379' };
+  const redisClient = {};
+  const server = await startServer(
+    { port: 0, mongodbUri: 'mongodb://unused', redis: redisConfig },
+    {
+      connect: async () => calls.push('mongo connect'),
+      connectRedis: async (config) => {
+        assert.equal(config, redisConfig);
+        calls.push('redis connect');
+        return redisClient;
+      },
+      startExpiryWorker: () => () => {},
+    },
+  );
+  try {
+    assert.deepEqual(calls, ['mongo connect', 'redis connect']);
+    assert.equal(server.redisClient, redisClient);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+
+  const occupied = createServer().listen(0);
+  await new Promise((resolve) => occupied.once('listening', resolve));
+  calls.length = 0;
+  try {
+    await assert.rejects(
+      startServer(
+        {
+          port: occupied.address().port,
+          mongodbUri: 'mongodb://unused',
+          redis: redisConfig,
+        },
+        {
+          connect: async () => calls.push('mongo connect'),
+          connectRedis: async () => {
+            calls.push('redis connect');
+            return redisClient;
+          },
+          disconnectRedis: async (client) => {
+            assert.equal(client, redisClient);
+            calls.push('redis disconnect');
+          },
+          disconnect: async () => calls.push('mongo disconnect'),
+        },
+      ),
+      { code: 'EADDRINUSE' },
+    );
+    assert.deepEqual(calls, [
+      'mongo connect',
+      'redis connect',
+      'redis disconnect',
+      'mongo disconnect',
+    ]);
+  } finally {
+    await new Promise((resolve) => occupied.close(resolve));
+  }
+});
+
+test('closes MongoDB when Redis cannot connect', async () => {
+  const calls = [];
+  await assert.rejects(
+    startServer(
+      {
+        port: 0,
+        mongodbUri: 'mongodb://unused',
+        redis: { url: 'redis://localhost:6379' },
+      },
+      {
+        connect: async () => calls.push('mongo connect'),
+        connectRedis: async () => {
+          calls.push('redis connect');
+          throw new Error('Redis could not be reached');
+        },
+        disconnect: async () => calls.push('mongo disconnect'),
+      },
+    ),
+    /Redis could not be reached/,
+  );
+  assert.deepEqual(calls, [
+    'mongo connect',
+    'redis connect',
+    'mongo disconnect',
+  ]);
+});

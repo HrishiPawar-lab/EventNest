@@ -62,7 +62,7 @@ describe('public event journey', () => {
 
   it('searches published events and shows a useful empty state', async () => {
     const user = userEvent.setup()
-    renderJourney()
+    renderJourney('/search')
     await user.type(screen.getByRole('textbox', { name: 'Search events' }), 'Food')
     await user.click(screen.getByRole('button', { name: 'Search' }))
     await waitFor(() =>
@@ -77,6 +77,35 @@ describe('public event journey', () => {
     await waitFor(() =>
       expect(screen.getByRole('heading', { name: 'No events match those filters' })).toBeTruthy(),
     )
+  })
+
+  it('expands the header search and searches from the entered query', async () => {
+    const user = userEvent.setup()
+    renderJourney()
+
+    const trigger = await screen.findByRole('button', { name: 'Search events' })
+    await user.click(trigger)
+    expect(trigger.getAttribute('aria-expanded')).toBe('true')
+    const input = screen.getByRole('textbox', { name: 'Search events' })
+    expect(document.activeElement).toBe(input)
+    await user.type(input, 'Food')
+    await user.click(screen.getByRole('button', { name: 'Go' }))
+
+    expect(await screen.findByRole('heading', { name: 'Search results' })).toBeTruthy()
+    expect(await screen.findByRole('link', { name: 'View Street Food Social' })).toBeTruthy()
+    expect(screen.queryByRole('link', { name: 'View Afterglow Live' })).toBeNull()
+  })
+
+  it('closes the header search with Escape', async () => {
+    const user = userEvent.setup()
+    renderJourney()
+
+    const trigger = await screen.findByRole('button', { name: 'Search events' })
+    await user.click(trigger)
+    await user.keyboard('{Escape}')
+
+    expect(trigger.getAttribute('aria-expanded')).toBe('false')
+    expect(screen.queryByRole('textbox', { name: 'Search events' })).toBeNull()
   })
 
   it('filters events from category shortcuts and can restore the full list', async () => {

@@ -1,6 +1,7 @@
 const configurationErrors = new Set([
   'PORT must be an integer between 1 and 65535',
   'MONGODB_URI is required',
+  'REDIS_URL must be a valid redis:// or rediss:// URL',
   'CLERK_PUBLISHABLE_KEY is required',
   'CLERK_SECRET_KEY is required',
   'CLERK_WEBHOOK_SIGNING_SECRET is required',
@@ -16,6 +17,10 @@ export function getStartupFailureMessage(error) {
 
   if (error?.code === 'EADDRINUSE') {
     return 'EventNest API failed to start: the configured port is already in use.';
+  }
+
+  if (error?.message === 'Redis could not be reached') {
+    return 'EventNest API failed to start: Redis could not be reached. Check REDIS_URL and Redis availability.';
   }
 
   if (error?.name === 'MongoParseError') {

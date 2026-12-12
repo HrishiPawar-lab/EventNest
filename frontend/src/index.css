@@ -2,14 +2,25 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-brand: #ed5b18;
-  --color-brand-dark: #c8450d;
-  --color-ink: #202020;
-  --color-paper: #f8f7f5;
+  --color-brand: #c9fb3d;
+  --color-brand-dark: #a8db20;
+  --color-ink: #f6f7f4;
+  --color-paper: #080a0d;
+  --color-surface: #14171d;
+  --color-stone-50: #191d24;
+  --color-stone-100: #222730;
+  --color-stone-200: #313741;
+  --color-stone-300: #48505b;
+  --color-stone-400: #7c8591;
+  --color-stone-500: #9da5b0;
+  --color-stone-600: #b8bec7;
+  --color-stone-700: #d4d8df;
+  --color-stone-800: #e6e9ed;
   --font-sans: 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
+  color-scheme: dark;
   font-family: var(--font-sans);
   font-weight: 400;
   line-height: 1.5;
@@ -23,9 +34,146 @@ body {
   background: var(--color-paper);
 }
 
+.bg-white {
+  background-color: var(--color-surface);
+}
+
+.bg-ink {
+  background-color: #080a0d;
+}
+
+.bg-orange-50 {
+  background-color: #1e2816;
+}
+
+.bg-orange-100 {
+  background-color: #2a3919;
+}
+
+.border-orange-100,
+.border-orange-200 {
+  border-color: #465d26;
+}
+
+.bg-red-50 {
+  background-color: #26171c;
+}
+
+.border-red-200,
+.border-red-300 {
+  border-color: #783843;
+}
+
+.text-red-700 {
+  color: #ff9eaa;
+}
+
+.bg-green-50 {
+  background-color: #14251c;
+}
+
+.text-green-800,
+.text-emerald-800 {
+  color: #a6e9bc;
+}
+
+.bg-sky-50 {
+  background-color: #17242d;
+}
+
+.text-slate-700,
+.text-slate-800 {
+  color: #c7ced8;
+}
+
+.text-orange-200 {
+  color: #d5fa8a;
+}
+
+.bg-brand.text-white,
+.bg-brand-dark.text-white {
+  color: #080a0d;
+}
+
+input,
+select,
+textarea {
+  color-scheme: dark;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-stone-400);
+}
+
+.nav-flip-window {
+  display: block;
+  height: var(--flip-height, 1.25rem);
+  overflow: hidden;
+}
+
+.nav-flip-track {
+  display: flex;
+  flex-direction: column;
+  transition: transform var(--flip-duration, 420ms) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-flip-track > span {
+  height: var(--flip-height, 1.25rem);
+  line-height: var(--flip-height, 1.25rem);
+  white-space: nowrap;
+}
+
+.brand-flip {
+  --flip-height: 1.75rem;
+  --flip-duration: 520ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-flip:hover .nav-flip-track,
+  .nav-flip:focus-visible .nav-flip-track {
+    transform: translateY(-50%);
+  }
+}
+
+.aurora-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #050607;
+  border: 1px solid #262b30;
+  box-shadow: 0 35px 100px rgb(0 0 0 / 45%);
+}
+
+.aurora-stage::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  inset: -4%;
+  background:
+    radial-gradient(ellipse 42% 72% at -7% 54%, rgb(24 108 132 / 78%), transparent 78%),
+    radial-gradient(ellipse 38% 68% at 107% 45%, rgb(210 103 84 / 78%), transparent 78%),
+    radial-gradient(ellipse 88% 34% at 50% 112%, rgb(213 103 76 / 78%), transparent 72%),
+    radial-gradient(ellipse 58% 28% at 35% 105%, rgb(37 113 139 / 65%), transparent 72%);
+  filter: blur(24px);
+}
+
+.aurora-stage::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(ellipse 50% 58% at 50% 34%, #050607 48%, transparent 100%);
+}
+
+.aurora-effect {
+  opacity: 0.76;
+  mask-image: radial-gradient(ellipse 65% 70% at 50% 38%, transparent 18%, #000 95%);
+}
+
 ::selection {
-  background: #ffe0d0;
-  color: var(--color-ink);
+  background: #c9fb3d;
+  color: #080a0d;
 }
 
 button,
@@ -36,18 +184,23 @@ textarea {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  @keyframes content-reveal {
-    from {
-      opacity: 0;
-      transform: translateY(6px);
+  @keyframes aurora-drift {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) scale(1);
     }
-    to {
-      opacity: 1;
-      transform: translateY(0);
+    25% {
+      transform: translate3d(3%, -2%, 0) scale(1.06);
+    }
+    50% {
+      transform: translate3d(-2%, 2%, 0) scale(1.04);
+    }
+    75% {
+      transform: translate3d(2%, 3%, 0) scale(1.08);
     }
   }
 
-  .content-reveal {
-    animation: content-reveal 220ms ease-out both;
+  .aurora-stage::before {
+    animation: aurora-drift 22s linear infinite;
   }
 }

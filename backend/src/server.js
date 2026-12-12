@@ -16,7 +16,7 @@ async function start() {
         server.close((error) => (error ? reject(error) : resolve()));
       });
     } finally {
-      await mongoose.disconnect();
+      await Promise.all([mongoose.disconnect(), server.redisClient?.quit()]);
     }
   }
 
