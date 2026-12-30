@@ -57,7 +57,7 @@ Authentication            Clerk
 Payments                  Razorpay
 QR generation             qrcode.js
 QR scanning               @yudiel/react-qr-scanner
-Email delivery            SendGrid through Nodemailer
+Email delivery            Resend
 Media storage             Cloudinary
 Real-time communication   Socket.IO
 Frontend deployment       Vercel

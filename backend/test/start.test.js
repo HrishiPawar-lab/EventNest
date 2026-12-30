@@ -21,8 +21,8 @@ test('starts health endpoint with validated config and an injected DB connection
     CLOUDINARY_CLOUD_NAME: 'eventnest-test',
     CLOUDINARY_API_KEY: 'key-test',
     CLOUDINARY_API_SECRET: 'secret-test',
-    SENDGRID_API_KEY: 'sendgrid-test-key',
-    SENDGRID_FROM_EMAIL: 'tickets@example.com',
+    RESEND_API_KEY: 'resend-test-key',
+    RESEND_FROM_EMAIL: 'tickets@example.com',
   });
   let connectedUri;
   let clerkMiddlewareOptions;
@@ -61,7 +61,7 @@ test('starts health endpoint with validated config and an injected DB connection
     assert.equal(clerkMiddlewareOptions.publishableKey, 'pk_test_placeholder');
     assert.equal(clerkMiddlewareOptions.secretKey, undefined);
     assert.deepEqual(emailConfig, {
-      apiKey: 'sendgrid-test-key',
+      apiKey: 'resend-test-key',
       from: 'tickets@example.com',
     });
     assert.equal(

@@ -441,6 +441,12 @@ export function createPaymentService({
             { session },
           );
           update.purchaseEmail = { status: 'pending', nextAttemptAt: at };
+          const reminderAt = new Date(event.startDate.getTime() - 86_400_000);
+          if (reminderAt > at)
+            update.eventReminder = {
+              status: 'pending',
+              nextAttemptAt: reminderAt,
+            };
         }
         await paymentModel.updateOne(
           { _id: current._id },

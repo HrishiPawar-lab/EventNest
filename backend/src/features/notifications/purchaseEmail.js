@@ -1,30 +1,22 @@
 import { randomUUID } from 'node:crypto';
 import { clearInterval, setInterval } from 'node:timers';
-import nodemailer from 'nodemailer';
 import { Event } from '../../models/Event.js';
 import { Payment } from '../../models/Payment.js';
 import { Ticket } from '../../models/Ticket.js';
 import { TicketReservation } from '../../models/TicketReservation.js';
 import { User } from '../../models/User.js';
+import { createEmailMailer } from './mailer.js';
+import { deliverPendingEventReminder } from './eventReminder.js';
 
 export function createPurchaseMailer({ apiKey, from }) {
-  const transport = nodemailer.createTransport({
-    host: 'smtp.sendgrid.net',
-    port: 587,
-    secure: false,
-    requireTLS: true,
-    auth: { user: 'apikey', pass: apiKey },
-    connectionTimeout: 10_000,
-    greetingTimeout: 10_000,
-    socketTimeout: 15_000,
-  });
+  const mailer = createEmailMailer({ apiKey, from });
   return {
-    send: ({ to, eventName, startDate, quantity }) =>
-      transport.sendMail({
-        from,
+    send: ({ to, eventName, startDate, quantity, idempotencyKey }) =>
+      mailer.send({
         to,
         subject: 'Your EventNest tickets are confirmed',
         text: `Your purchase is confirmed.\n\nEvent: ${eventName}\nDate: ${new Date(startDate).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}\nTickets: ${quantity}\n\nOpen EventNest to view your tickets and QR codes.`,
+        idempotencyKey,
       }),
   };
 }
@@ -80,19 +72,28 @@ export async function deliverPendingPurchaseEmail({
       }),
     ]);
     if (
-      !user?.email ||
-      user.verification?.emailVerified !== true ||
+      (!payment.purchaseEmail.recipient &&
+        (!user?.email || user.verification?.emailVerified !== true)) ||
       !event ||
       !reservation ||
       reservation.status !== 'confirmed' ||
       ticketCount !== reservation.quantity
     )
       throw new Error('Purchase email prerequisites are unavailable');
+    const recipient = payment.purchaseEmail.recipient ?? user.email;
+    if (!payment.purchaseEmail.recipient) {
+      const saved = await paymentModel.updateOne(claim, {
+        $set: { 'purchaseEmail.recipient': recipient },
+      });
+      if (saved.modifiedCount !== 1)
+        throw new Error('Purchase email claim was lost');
+    }
     await mailer.send({
-      to: user.email,
+      to: recipient,
       eventName: event.name,
       startDate: event.startDate,
       quantity: ticketCount,
+      idempotencyKey: `purchase/${payment._id}`,
     });
     await paymentModel.updateOne(claim, {
       $set: { 'purchaseEmail.status': 'sent', 'purchaseEmail.sentAt': now() },
@@ -123,6 +124,7 @@ export async function deliverPendingPurchaseEmail({
 export function startPurchaseEmailWorker(config, { logger = console } = {}) {
   if (!config) return () => {};
   const mailer = createPurchaseMailer(config);
+  const reminderMailer = createEmailMailer(config);
   let active = false;
   const tick = async () => {
     if (active) return;
@@ -130,6 +132,11 @@ export function startPurchaseEmailWorker(config, { logger = console } = {}) {
     try {
       while (await deliverPendingPurchaseEmail({ mailer, logger })) {
         // Drain due messages without overlapping worker runs.
+      }
+      while (
+        await deliverPendingEventReminder({ mailer: reminderMailer, logger })
+      ) {
+        // Drain due reminders without overlapping worker runs.
       }
     } catch {
       logger.warn('EventNest purchase email worker will retry.');

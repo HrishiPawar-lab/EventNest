@@ -240,7 +240,7 @@ test('captured payment issues one ticket and one hashed QR per entry exactly onc
     status: 'published',
     ticketsReserved: 2,
     ticketsSold: 0,
-    startDate: new Date(at.getTime() + 3600000),
+    startDate: new Date(at.getTime() + 48 * 3600000),
   };
   const tickets = [];
   const credentials = [];
@@ -298,6 +298,10 @@ test('captured payment issues one ticket and one hashed QR per entry exactly onc
   assert.deepEqual(payment.purchaseEmail, {
     status: 'pending',
     nextAttemptAt: at,
+  });
+  assert.deepEqual(payment.eventReminder, {
+    status: 'pending',
+    nextAttemptAt: new Date(at.getTime() + 24 * 3600000),
   });
   assert.equal(credentials.length, 2);
   assert.notEqual(credentials[0].tokenHash, credentials[1].tokenHash);

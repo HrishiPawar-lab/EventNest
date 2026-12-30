@@ -22,7 +22,7 @@ Use the agreed backend stack:
 - MongoDB
 - Mongoose
 
-Integrations selected for the project include Clerk, Razorpay, SendGrid through Nodemailer, Cloudinary, and Socket.IO. Use an integration only when the task requires it and follow the existing project setup.
+Integrations selected for the project include Clerk, Razorpay, Resend, Cloudinary, and Socket.IO. Use an integration only when the task requires it and follow the existing project setup.
 
 Use the versions and module system already configured in the repository. Do not introduce a new framework, ORM, validation library, queue, cache, or architecture without a clear reason and approval where it changes project direction.
 

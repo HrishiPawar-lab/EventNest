@@ -336,6 +336,16 @@ One document per payment attempt/order.
   refundedAt: Date,
   purchaseEmail: {             // Set only when tickets are issued
     status: String,            // pending, sending, sent
+    recipient: String,         // Verified purchaser email snapshotted on first send
+    nextAttemptAt: Date,
+    leaseUntil: Date,
+    claimToken: String,
+    attempts: Number,
+    sentAt: Date
+  },
+  eventReminder: {             // Set when tickets issue >24h before event
+    status: String,            // pending, sending, sent, skipped
+    recipient: String,         // Verified purchaser email snapshotted on first send
     nextAttemptAt: Date,
     leaseUntil: Date,
     claimToken: String,
@@ -357,11 +367,13 @@ Never trust frontend success claims. - Webhook processing must be
 idempotent. - Never store card numbers, CVV, or payment credentials. -
 Basic full refunds are in v1. The payment workflow records provider-confirmed
 refund states. Partial refunds are deferred.
-The purchase email worker claims queued confirmed payments and retries delivery
-without changing ticket issuance. Its status index supports pending-message
-polling; confirm its query plan with `explain("executionStats")` in the target
-database before larger-scale rollout. SMTP delivery cannot guarantee exactly
-once if the process stops after the provider accepts a message.
+The email worker claims queued confirmed payments and retries delivery without
+changing ticket issuance. A payment's event reminder is scheduled for 24 hours
+before the event and sent only to that checkout's purchaser when all tickets
+remain valid. Each email state has a status/nextAttemptAt index; confirm query
+plans with `explain("executionStats")` in the target database before larger-scale
+rollout. Resend idempotency keys reduce duplicates on retry within 24 hours;
+delivery cannot guarantee exactly once after that provider window.
 
 ### 4.8 `wishlists`
 
