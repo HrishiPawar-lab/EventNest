@@ -334,6 +334,14 @@ One document per payment attempt/order.
   refundReason: String,        // expired, duplicate, event_cancelled
   refundAttempt: Number,       // Stable retry key version; default 0
   refundedAt: Date,
+  purchaseEmail: {             // Set only when tickets are issued
+    status: String,            // pending, sending, sent
+    nextAttemptAt: Date,
+    leaseUntil: Date,
+    claimToken: String,
+    attempts: Number,
+    sentAt: Date
+  },
   createdAt: Date,
   updatedAt: Date
 }
@@ -349,6 +357,11 @@ Never trust frontend success claims. - Webhook processing must be
 idempotent. - Never store card numbers, CVV, or payment credentials. -
 Basic full refunds are in v1. The payment workflow records provider-confirmed
 refund states. Partial refunds are deferred.
+The purchase email worker claims queued confirmed payments and retries delivery
+without changing ticket issuance. Its status index supports pending-message
+polling; confirm its query plan with `explain("executionStats")` in the target
+database before larger-scale rollout. SMTP delivery cannot guarantee exactly
+once if the process stops after the provider accepts a message.
 
 ### 4.8 `wishlists`
 

@@ -3,6 +3,7 @@ import { clerkMiddleware, createClerkClient } from '@clerk/express';
 import { createApp } from './app.js';
 import { configureCloudinary } from './config/cloudinary.js';
 import { startReservationExpiryWorker } from './features/reservations/worker.js';
+import { startPurchaseEmailWorker } from './features/notifications/purchaseEmail.js';
 import { connectRedis as connectRedisClient } from './config/redis.js';
 
 export async function startServer(
@@ -16,6 +17,7 @@ export async function startServer(
     makeClerkMiddleware = clerkMiddleware,
     configureMedia = configureCloudinary,
     startExpiryWorker = startReservationExpiryWorker,
+    startEmailWorker = startPurchaseEmailWorker,
     logger = console,
   } = {},
 ) {
@@ -57,6 +59,8 @@ export async function startServer(
         server.off('error', onError);
         const stopExpiryWorker = startExpiryWorker();
         server.once('close', stopExpiryWorker);
+        const stopEmailWorker = startEmailWorker(config.email, { logger });
+        server.once('close', stopEmailWorker);
         server.redisClient = redisClient;
         resolve(server);
       };

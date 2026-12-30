@@ -32,6 +32,7 @@ test('loads a valid MongoDB URI and default port', () => {
       cloudinary: null,
       razorpay: null,
       redis: null,
+      email: null,
     },
   );
 });

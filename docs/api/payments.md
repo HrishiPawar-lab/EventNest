@@ -6,6 +6,11 @@ Configure `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`,
 `RAZORPAY_WEBHOOK_SECRET`, and `TICKET_QR_SECRET` (at least 32 characters).
 Keep the QR secret stable across deployments so existing ticket tokens remain
 derivable. Payment processing requires MongoDB transactions on a replica set.
+After a confirmed payment issues all tickets, a purchase confirmation is queued
+for the verified purchaser email. A background worker sends one message per
+successful checkout when SendGrid is configured. Refund-pending payments do
+not queue confirmation emails. Email delivery is asynchronous and does not
+change the payment verification response.
 
 | Method | Route                                   | Access                           | Body                                                                       | Success                                                                                                                                         |
 | ------ | --------------------------------------- | -------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |

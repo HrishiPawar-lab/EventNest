@@ -288,6 +288,21 @@ test('payment supports an absent payment ID but requires order ID and integer pa
   assert.equal(payment.provider, 'razorpay');
   assert.equal(payment.currency, 'INR');
   assert.equal(payment.providerPaymentId, undefined);
+  await new Payment({
+    ...validPayment(),
+    purchaseEmail: { status: 'pending', nextAttemptAt: new Date() },
+  }).validate();
+  await assert.rejects(
+    new Payment({
+      ...validPayment(),
+      purchaseEmail: { status: 'unknown' },
+    }).validate(),
+  );
+  assert.ok(
+    Payment.schema
+      .indexes()
+      .some(([keys]) => Object.hasOwn(keys, 'purchaseEmail.nextAttemptAt')),
+  );
   await assert.rejects(
     new Payment({ ...validPayment(), providerOrderId: undefined }).validate(),
   );

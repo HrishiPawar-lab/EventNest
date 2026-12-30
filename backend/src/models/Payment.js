@@ -50,6 +50,14 @@ const paymentSchema = new mongoose.Schema(
     },
     refundAttempt: { type: Number, default: 0, min: 0 },
     refundedAt: { type: Date },
+    purchaseEmail: {
+      status: { type: String, enum: ['pending', 'sending', 'sent'] },
+      nextAttemptAt: { type: Date },
+      leaseUntil: { type: Date },
+      claimToken: { type: String },
+      attempts: { type: Number, min: 0 },
+      sentAt: { type: Date },
+    },
   },
   { collection: 'payments', timestamps: true },
 );
@@ -57,6 +65,10 @@ const paymentSchema = new mongoose.Schema(
 paymentSchema.index({ userId: 1, createdAt: -1 });
 paymentSchema.index({ eventId: 1, status: 1 });
 paymentSchema.index({ reservationId: 1 });
+paymentSchema.index(
+  { 'purchaseEmail.status': 1, 'purchaseEmail.nextAttemptAt': 1 },
+  { partialFilterExpression: { 'purchaseEmail.status': { $exists: true } } },
+);
 paymentSchema.index({ provider: 1, providerOrderId: 1 }, { unique: true });
 paymentSchema.index(
   { provider: 1, providerPaymentId: 1 },

@@ -440,6 +440,7 @@ export function createPaymentService({
             })),
             { session },
           );
+          update.purchaseEmail = { status: 'pending', nextAttemptAt: at };
         }
         await paymentModel.updateOne(
           { _id: current._id },

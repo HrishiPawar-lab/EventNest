@@ -295,6 +295,10 @@ test('captured payment issues one ticket and one hashed QR per entry exactly onc
   assert.equal(event.ticketsReserved, 0);
   assert.equal(event.ticketsSold, 2);
   assert.equal(tickets.length, 2);
+  assert.deepEqual(payment.purchaseEmail, {
+    status: 'pending',
+    nextAttemptAt: at,
+  });
   assert.equal(credentials.length, 2);
   assert.notEqual(credentials[0].tokenHash, credentials[1].tokenHash);
   assert.match(credentials[0].tokenHash, /^[0-9a-f]{64}$/);

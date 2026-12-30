@@ -3,6 +3,7 @@ import { loadClerkConfig } from './config/clerk.js';
 import { loadCloudinaryConfig } from './config/cloudinary.js';
 import { loadRazorpayConfig } from './config/razorpay.js';
 import { loadRedisConfig } from './config/redis.js';
+import { loadEmailConfig } from './config/email.js';
 
 export function loadConfig(env = process.env) {
   const port = Number(env.PORT ?? 4000);
@@ -38,5 +39,6 @@ export function loadConfig(env = process.env) {
     cloudinary: loadCloudinaryConfig(env),
     razorpay: loadRazorpayConfig(env),
     redis: loadRedisConfig(env),
+    email: loadEmailConfig(env),
   };
 }
