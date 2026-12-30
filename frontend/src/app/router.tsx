@@ -80,6 +80,11 @@ const OrganizerLiveEventDetailPage = lazy(() =>
     default: module.OrganizerLiveEventDetailPage,
   })),
 )
+const OrganizerAttendeesPage = lazy(() =>
+  import('../features/organizer/OrganizerAttendeesPage').then((module) => ({
+    default: module.OrganizerAttendeesPage,
+  })),
+)
 const OrganizerLiveEventForm = lazy(() =>
   import('../features/organizer/OrganizerLiveEventForm').then((module) => ({
     default: module.OrganizerLiveEventForm,
@@ -145,6 +150,10 @@ export function AppRoutes() {
               <Route path="/organizer/events" element={<OrganizerLiveEventsPage />} />
               <Route path="/organizer/events/new" element={<OrganizerLiveEventForm />} />
               <Route path="/organizer/events/:eventId/edit" element={<OrganizerLiveEventForm />} />
+              <Route
+                path="/organizer/events/:eventId/attendees"
+                element={<OrganizerAttendeesPage />}
+              />
               <Route path="/organizer/events/:eventId" element={<OrganizerLiveEventDetailPage />} />
               <Route path="/organizer/venues" element={<OrganizerLiveVenuesPage />} />
               <Route path="/organizer/venues/new" element={<OrganizerLiveVenueForm />} />

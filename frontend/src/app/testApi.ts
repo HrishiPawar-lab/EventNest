@@ -101,6 +101,15 @@ export function installTestApi() {
       return reply({ token: 'test_opaque_qr_token_12345678901234567890' })
     if (path === '/api/wishlist') return reply([], 200, 0)
     if (path === '/api/organizer/events') return reply([], 200, 0)
+    if (path === '/api/organizer/dashboard')
+      return reply({
+        venueCount: 0,
+        eventCount: 0,
+        publishedCount: 0,
+        soldTickets: 0,
+        successfulPayments: 0,
+        paidAmount: 0,
+      })
     if (path === '/api/venues') return reply([], 200, 0)
     if (path === `/api/reservations/${reservationId}`)
       return reply({

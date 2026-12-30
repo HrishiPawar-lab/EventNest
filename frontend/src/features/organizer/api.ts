@@ -43,6 +43,27 @@ export type EventInput = Pick<
   | 'ticketPrice'
 >
 
+export type OrganizerDashboard = {
+  venueCount: number
+  eventCount: number
+  publishedCount: number
+  soldTickets: number
+  successfulPayments: number
+  paidAmount: number
+}
+
+export type EventAnalytics = {
+  eventId: string
+  maxAttendees: number
+  ticketsSold: number
+  ticketsReserved: number
+  available: number
+  activeHolds: number
+  ticketCounts: { valid: number; used: number; cancelled: number; refunded: number }
+  successfulPayments: number
+  paidAmount: number
+}
+
 export const organizerKeys = {
   all: ['organizer'] as const,
   events: (userId: string) => ['organizer', userId, 'published-events'] as const,
@@ -51,7 +72,36 @@ export const organizerKeys = {
   venues: (userId: string) => ['organizer', userId, 'venues'] as const,
   venueDetail: (userId: string, id: string) => ['organizer', userId, 'venue', id] as const,
   access: (userId: string) => ['organizer', userId, 'access'] as const,
-  attendees: (eventId: string) => ['organizer', 'attendees', eventId] as const,
+  dashboard: (userId: string) => ['organizer', userId, 'dashboard'] as const,
+  analytics: (userId: string, eventId: string) =>
+    ['organizer', userId, 'analytics', eventId] as const,
+  attendees: (userId: string, eventId: string, page: number) =>
+    ['organizer', userId, 'attendees', eventId, page] as const,
+}
+
+export function useOrganizerDashboard() {
+  const api = usePrivateApi()
+  const { user } = useUser()
+  return useQuery({
+    queryKey: organizerKeys.dashboard(user?.id ?? ''),
+    queryFn: ({ signal }) => api<OrganizerDashboard>('/api/organizer/dashboard', { signal }),
+    enabled: Boolean(user?.id),
+    staleTime: 30_000,
+    retry: false,
+  })
+}
+
+export function useEventAnalytics(eventId: string) {
+  const api = usePrivateApi()
+  const { user } = useUser()
+  return useQuery({
+    queryKey: organizerKeys.analytics(user?.id ?? '', eventId),
+    queryFn: ({ signal }) =>
+      api<EventAnalytics>(`/api/organizer/events/${eventId}/analytics`, { signal }),
+    enabled: Boolean(user?.id && eventId),
+    staleTime: 30_000,
+    retry: false,
+  })
 }
 
 export function useOrganizerAccess() {
@@ -120,6 +170,7 @@ export function useVenueManagement() {
   const { user } = useUser()
   const refresh = (id?: string) => {
     cache.invalidateQueries({ queryKey: organizerKeys.venues(user?.id ?? '') })
+    cache.invalidateQueries({ queryKey: organizerKeys.dashboard(user?.id ?? '') })
     if (id) cache.invalidateQueries({ queryKey: organizerKeys.venueDetail(user?.id ?? '', id) })
   }
   const create = useMutation({
@@ -222,8 +273,8 @@ export function useCheckIn() {
         `/api/organizer/events/${eventId}/check-ins`,
         { method: 'POST', ...jsonBody({ token }) },
       ),
-    onSuccess: (_result, input) => {
-      cache.invalidateQueries({ queryKey: organizerKeys.attendees(input.eventId) })
+    onSuccess: () => {
+      cache.invalidateQueries({ queryKey: organizerKeys.all })
       cache.invalidateQueries({ queryKey: ['tickets'] })
     },
   })

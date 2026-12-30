@@ -3,12 +3,13 @@ import { Link } from 'react-router-dom'
 import { Button } from '../../components/ui/button'
 import { ListSkeleton } from '../../components/ui/LoadingSkeleton'
 import { eventDate } from '../events/catalog'
-import { useOwnedEvents, useOwnedVenues } from './api'
+import { useOrganizerDashboard, useOwnedEvents, useOwnedVenues } from './api'
 import { OrganizerHeading, OrganizerShell } from './OrganizerShell'
 
 export function OrganizerDashboardPage() {
   const events = useOwnedEvents()
   const venues = useOwnedVenues()
+  const summary = useOrganizerDashboard()
 
   return (
     <OrganizerShell>
@@ -25,6 +26,46 @@ export function OrganizerDashboardPage() {
             </Button>
           }
         />
+        <section aria-label="Organizer activity" className="mb-6">
+          <h2 className="mb-3 text-lg font-semibold">Your activity</h2>
+          {summary.isPending && <ListSkeleton label="Loading organizer activity" count={2} />}
+          {summary.isError && (
+            <div role="alert" className="rounded-xl border border-red-200 bg-white p-5">
+              <p className="text-sm text-red-700">Could not load your activity.</p>
+              <Button
+                type="button"
+                variant="outline"
+                className="mt-3"
+                onClick={() => void summary.refetch()}
+              >
+                Try again
+              </Button>
+            </div>
+          )}
+          {summary.isSuccess && (
+            <>
+              {summary.data.eventCount === 0 && (
+                <p role="status" className="mb-3 text-sm text-stone-600">
+                  No event activity yet. Create a venue, then plan your first event.
+                </p>
+              )}
+              <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                {[
+                  ['Venues', summary.data.venueCount],
+                  ['Events', summary.data.eventCount],
+                  ['Published', summary.data.publishedCount],
+                  ['Tickets sold', summary.data.soldTickets],
+                  ['Successful payments', summary.data.successfulPayments],
+                ].map(([label, value]) => (
+                  <div key={label} className="rounded-xl border border-stone-200 bg-white p-4">
+                    <dt className="text-xs text-stone-600">{label}</dt>
+                    <dd className="mt-2 text-2xl font-semibold">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </>
+          )}
+        </section>
         <div className="grid gap-4 sm:grid-cols-3">
           <Link
             to="/organizer/events"

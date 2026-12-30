@@ -103,6 +103,18 @@ function installApi(initialStatus: typeof draft.status = 'draft', coverFailsOnce
       }
       return reply({ imageUrl: 'https://example.com/cover.jpg' })
     }
+    if (path === `/api/organizer/events/${eventId}/analytics`)
+      return reply({
+        eventId,
+        maxAttendees: 200,
+        ticketsSold: 3,
+        ticketsReserved: 1,
+        available: 196,
+        activeHolds: 1,
+        ticketCounts: { valid: 2, used: 1, cancelled: 0, refunded: 0 },
+        successfulPayments: 2,
+        paidAmount: 75000,
+      })
     if (path === `/api/organizer/events/${eventId}`) return reply({ ...draft, status })
     if (path === `/api/organizer/events/${eventId}/publish`) {
       status = 'published'
@@ -257,6 +269,21 @@ describe('live organizer event management', () => {
     expect(
       (await screen.findByRole('link', { name: 'Check in guests' })).getAttribute('href'),
     ).toBe(`/organizer/check-in?eventId=${eventId}`)
+  })
+
+  it('shows live event analytics and the owned ticket list link', async () => {
+    const requests = installApi('published')
+    renderRoute(`/organizer/events/${eventId}`)
+    expect(await screen.findByRole('region', { name: 'Event analytics' })).toBeTruthy()
+    expect(await screen.findByText('196')).toBeTruthy()
+    expect(screen.getByText('Checked in')).toBeTruthy()
+    expect(screen.queryByText('75000')).toBeNull()
+    expect(
+      screen.getByRole('link', { name: 'View tickets and purchasers' }).getAttribute('href'),
+    ).toBe(`/organizer/events/${eventId}/attendees`)
+    expect(
+      requests.some((request) => request.path === `/api/organizer/events/${eventId}/analytics`),
+    ).toBe(true)
   })
 
   it('publishes a draft through the backend and refreshes its status', async () => {

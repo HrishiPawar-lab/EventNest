@@ -6,6 +6,7 @@ import { DetailSkeleton, ListSkeleton } from '../../components/ui/LoadingSkeleto
 import { ApiRequestError } from '../../lib/api'
 import { eventDate, formatPrice } from '../events/catalog'
 import { useEventManagement, useOwnedEvent, useOwnedEvents, type OrganizerEvent } from './api'
+import { EventAnalyticsPanel } from './EventAnalyticsPanel'
 import { OrganizerHeading, OrganizerShell } from './OrganizerShell'
 
 function LoadError({
@@ -223,6 +224,12 @@ export function OrganizerLiveEventDetailPage() {
                 {current.description}
               </p>
             )}
+            <EventAnalyticsPanel eventId={current._id} />
+            <Button asChild variant="outline" className="mt-4">
+              <Link to={`/organizer/events/${current._id}/attendees`}>
+                View tickets and purchasers
+              </Link>
+            </Button>
             {current.status === 'draft' && (
               <div className="mt-6 rounded-xl border border-orange-200 bg-orange-50 p-5">
                 <p className="text-sm text-stone-700">
