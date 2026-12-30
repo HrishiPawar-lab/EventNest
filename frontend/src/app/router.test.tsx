@@ -58,6 +58,37 @@ describe('screen routes', () => {
     expect(screen.queryByText('Example events for layout preview')).toBeNull()
   })
 
+  it.each(['/organizer/venues/new', '/organizer/preview/venues/new'])(
+    'sends an attendee away from organizer management at %s',
+    async (path) => {
+      const fetcher = vi.fn(
+        async () =>
+          new Response(JSON.stringify({ error: { code: 'FORBIDDEN', message: 'Forbidden' } }), {
+            status: 403,
+          }),
+      )
+      vi.stubGlobal('fetch', fetcher)
+      render(
+        <QueryClientProvider
+          client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+        >
+          <MemoryRouter initialEntries={[path]}>
+            <AppRoutes />
+          </MemoryRouter>
+        </QueryClientProvider>,
+      )
+
+      expect(
+        await screen.findByRole('heading', { name: 'Make your next event happen.' }),
+      ).toBeTruthy()
+      expect(screen.queryByRole('button', { name: 'Create venue' })).toBeNull()
+      expect(fetcher).toHaveBeenCalledWith(
+        expect.stringContaining('/api/organizer/events?limit=1'),
+        expect.anything(),
+      )
+    },
+  )
+
   it('scrolls to the top after navigating to another page', async () => {
     const user = userEvent.setup()
     render(
@@ -104,15 +135,15 @@ describe('screen routes', () => {
     ['/organizer/preview', 'Organizer dashboard'],
     ['/organizer/preview/events', 'My events'],
     ['/organizer/preview/events/new', 'Create an event'],
-    ['/organizer/preview/events/afterglow-live/edit', 'Edit event'],
-    ['/organizer/preview/events/afterglow-live', 'Afterglow Live'],
-    ['/organizer/preview/attendees', 'Attendee management'],
+    ['/organizer/preview/events/afterglow-live/edit', 'My events'],
+    ['/organizer/preview/events/afterglow-live', 'My events'],
+    ['/organizer/preview/attendees', 'Organizer dashboard'],
     ['/organizer/preview/check-in', 'QR check-in'],
-    ['/organizer/preview/venues', 'Venue management'],
+    ['/organizer/preview/venues', 'Venues'],
     ['/organizer/preview/venues/new', 'Create a venue'],
-    ['/organizer/preview/venues/harbour-arena/edit', 'Edit venue'],
-    ['/organizer/preview/analytics', 'Sales & analytics'],
-    ['/organizers/good-nights-collective', 'Good Nights Collective'],
+    ['/organizer/preview/venues/harbour-arena/edit', 'Venues'],
+    ['/organizer/preview/analytics', 'Organizer dashboard'],
+    ['/organizers/good-nights-collective', 'Explore events'],
   ])('renders %s', async (path, heading) => {
     render(
       <QueryClientProvider

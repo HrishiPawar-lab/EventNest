@@ -12,7 +12,7 @@ import { Link, useParams } from 'react-router-dom'
 import { SiteShell } from '../../components/layout/SiteShell'
 import { Button } from '../../components/ui/button'
 import { DetailSkeleton } from '../../components/ui/LoadingSkeleton'
-import { eventDate, formatPrice, sampleEvents } from './catalog'
+import { eventDate, formatPrice } from './catalog'
 import { useEvent, useEvents } from './api'
 import { EventCard, WishlistButton } from './EventCard'
 import { useOwnsEventTicket } from '../tickets/api'
@@ -250,54 +250,6 @@ export function EventDetailsPage() {
               </Link>
             </Button>
           </div>
-        </div>
-      </main>
-    </SiteShell>
-  )
-}
-
-export function PublicOrganizerPage() {
-  const { slug } = useParams()
-  const organizer = sampleEvents.find(
-    (event) => event.organizer.toLowerCase().replaceAll(' ', '-') === slug,
-  )?.organizer
-  const events = sampleEvents.filter((event) => event.organizer === organizer)
-  if (!organizer)
-    return (
-      <SiteShell>
-        <main className="mx-auto max-w-4xl px-4 py-24 text-center">
-          <h1 className="text-3xl font-semibold">Organizer not found</h1>
-          <Button asChild className="mt-6">
-            <Link to="/explore">Explore events</Link>
-          </Button>
-        </main>
-      </SiteShell>
-    )
-  return (
-    <SiteShell>
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="rounded-xl bg-ink px-6 py-9 text-white sm:px-10">
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-orange-200">
-            Event organizer
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{organizer}</h1>
-          <p className="mt-4 max-w-xl text-white/75">
-            Thoughtful experiences, memorable places, and people worth gathering with.
-          </p>
-        </div>
-        <div className="mt-8 flex items-end justify-between">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-[0.2em] text-brand">
-              From this organizer
-            </p>
-            <h2 className="mt-1.5 text-2xl font-semibold">Upcoming events</h2>
-          </div>
-          <span className="text-sm text-stone-500">Sample profile</span>
-        </div>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          {events.map((event) => (
-            <EventCard key={event.id} event={event} />
-          ))}
         </div>
       </main>
     </SiteShell>

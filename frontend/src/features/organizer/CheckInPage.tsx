@@ -63,7 +63,7 @@ export function CheckInPage() {
   const submit = handleSubmit(({ token }) => checkInToken(token))
 
   return (
-    <OrganizerShell preview={false}>
+    <OrganizerShell>
       <main className="mx-auto max-w-5xl px-4 py-7 sm:px-6 lg:px-8">
         <OrganizerHeading
           eyebrow="At the door"

@@ -179,7 +179,7 @@ export function OrganizerLiveEventForm() {
 
   const locked = Boolean(editing && event.data && event.data.status !== 'draft')
   return (
-    <OrganizerShell preview={false}>
+    <OrganizerShell>
       <main className="mx-auto max-w-4xl px-4 py-7 sm:px-6 lg:px-8">
         <Link
           to={eventId ? `/organizer/events/${eventId}` : '/organizer/events'}

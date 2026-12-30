@@ -121,15 +121,11 @@ export function OrganizerAccessDeniedPage() {
         <LuShieldAlert aria-hidden="true" className="mx-auto size-10 text-brand" />
         <h1 className="mt-5 text-3xl font-semibold">Organizer access required</h1>
         <p className="mt-3 text-stone-600">
-          This action is available to accounts with organizer permissions. You can still explore the
-          sample workspace.
+          This action is available to accounts with organizer permissions.
         </p>
         <div className="mt-7 flex flex-wrap justify-center gap-3">
           <Button asChild>
             <Link to="/become-organizer">Become an organizer</Link>
-          </Button>
-          <Button asChild variant="outline">
-            <Link to="/organizer/preview">View workspace preview</Link>
           </Button>
         </div>
       </main>

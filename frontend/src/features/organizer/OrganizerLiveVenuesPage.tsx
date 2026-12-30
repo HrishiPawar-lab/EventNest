@@ -97,7 +97,7 @@ export function OrganizerLiveVenuesPage() {
   }
 
   return (
-    <OrganizerShell preview={false}>
+    <OrganizerShell>
       <main className="mx-auto max-w-[1280px] px-4 py-7 sm:px-6 lg:px-8">
         <OrganizerHeading
           eyebrow="Your places"
@@ -244,7 +244,7 @@ export function OrganizerLiveVenueForm() {
   }
 
   return (
-    <OrganizerShell preview={false}>
+    <OrganizerShell>
       <main className="mx-auto max-w-4xl px-4 py-7 sm:px-6 lg:px-8">
         <Link
           to="/organizer/venues"

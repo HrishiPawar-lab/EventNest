@@ -146,4 +146,32 @@ describe('live venue and organizer onboarding', () => {
       ),
     )
   })
+
+  it('keeps venue details and shows the API error when creation fails', async () => {
+    const fetcher = vi.fn(async (_url: string, options: RequestInit = {}) => {
+      if (options.method === 'POST')
+        return new Response(
+          JSON.stringify({ error: { code: 'VALIDATION_ERROR', message: 'Capacity is invalid' } }),
+          { status: 400 },
+        )
+      return new Response(
+        JSON.stringify({ data: [], pagination: { page: 1, limit: 100, total: 0 } }),
+      )
+    })
+    vi.stubGlobal('fetch', fetcher)
+    renderRoute('/organizer/venues/new')
+    fireEvent.change(screen.getByLabelText('Venue name'), { target: { value: 'Harbour Arena' } })
+    fireEvent.change(screen.getByLabelText('Capacity'), { target: { value: '500' } })
+    fireEvent.change(screen.getByLabelText('City'), { target: { value: 'Mumbai' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Place venue pin' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Create venue' }))
+
+    expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'Capacity is invalid')
+    expect(screen.getByLabelText('Venue name')).toHaveProperty('value', 'Harbour Arena')
+    expect(screen.getByRole('heading', { name: 'Create a venue' })).toBeTruthy()
+    expect(fetcher).toHaveBeenCalledWith(
+      expect.stringContaining('/api/venues'),
+      expect.objectContaining({ method: 'POST' }),
+    )
+  })
 })

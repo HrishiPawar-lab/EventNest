@@ -16,13 +16,7 @@ const liveNavigation = [
   { to: '/organizer/check-in', label: 'Check-in', icon: LuScanLine, end: false },
 ]
 
-export function OrganizerShell({
-  children,
-  preview = true,
-}: {
-  children: ReactNode
-  preview?: boolean
-}) {
+export function OrganizerShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-paper text-ink lg:flex">
       <aside className="border-r border-white/10 bg-[#0d1015] text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-56 lg:shrink-0 lg:flex-col">
@@ -58,14 +52,7 @@ export function OrganizerShell({
           </Link>
         </div>
       </aside>
-      <div className="min-w-0 flex-1">
-        {preview && (
-          <div className="border-b border-stone-200 bg-stone-50 px-5 py-1.5 text-[11px] font-normal text-stone-500">
-            Organizer workspace preview · sample data only · no changes are saved
-          </div>
-        )}
-        {children}
-      </div>
+      <div className="min-w-0 flex-1">{children}</div>
     </div>
   )
 }

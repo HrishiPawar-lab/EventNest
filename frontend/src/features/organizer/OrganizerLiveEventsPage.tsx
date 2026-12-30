@@ -93,7 +93,7 @@ export function OrganizerLiveEventsPage() {
     ? Math.max(1, Math.ceil(events.data.pagination.total / events.data.pagination.limit))
     : 1
   return (
-    <OrganizerShell preview={false}>
+    <OrganizerShell>
       <main className="mx-auto max-w-[1280px] px-4 py-7 sm:px-6 lg:px-8">
         <OrganizerHeading
           eyebrow="Your line-up"
@@ -161,7 +161,7 @@ export function OrganizerLiveEventDetailPage() {
   const [confirmCancel, setConfirmCancel] = useState(false)
   const current = event.data
   return (
-    <OrganizerShell preview={false}>
+    <OrganizerShell>
       <main className="mx-auto max-w-5xl px-4 py-7 sm:px-6 lg:px-8">
         <Link
           to="/organizer/events"

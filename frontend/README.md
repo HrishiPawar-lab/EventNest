@@ -1,6 +1,6 @@
 # EventNest frontend
 
-React, TypeScript, Vite, Tailwind CSS, TanStack Query, and Clerk power the EventNest interface. Public discovery, attendee booking, tickets, wishlist, QR check-in, and organizer event management use the backend API. The organizer overview, event management, and venue management use live data. Legacy attendee and analytics preview screens remain labeled as sample data.
+React, TypeScript, Vite, Tailwind CSS, TanStack Query, and Clerk power the EventNest interface. Public discovery, attendee booking, tickets, wishlist, QR check-in, and organizer event and venue management use the backend API.
 
 ## Local setup
 
@@ -12,13 +12,15 @@ The Clerk instance must enable email/password sign-in, Google OAuth, and email v
 
 ## Routes and data
 
-`src/app/router.tsx` composes the routes. `src/features/` groups auth, events, booking, tickets, wishlist, profile, and organizer code. `SiteShell.tsx` provides attendee navigation; `OrganizerShell.tsx` supports live and preview organizer screens. API calls use the configured backend origin, and authenticated calls attach a fresh Clerk session token. The backend enforces roles and ownership.
+`src/app/router.tsx` composes the routes. `src/features/` groups auth, events, booking, tickets, wishlist, profile, and organizer code. `SiteShell.tsx` provides attendee navigation; `OrganizerShell.tsx` provides organizer navigation. API calls use the configured backend origin, and authenticated calls attach a fresh Clerk session token. The backend enforces roles and ownership.
 
 - Public: `/`, `/explore`, `/search`, `/events/:eventId`, `/booking/review/:eventId`. Event lists and details show published events from the API.
 - Clerk and account: `/sign-in`, `/sign-up`, `/verify-email`, `/profile`, `/settings`. Old `/verify-phone` links redirect to the account.
 - Protected attendee: `/checkout/:eventId`, `/booking/confirmation/:eventId`, `/tickets`, `/tickets/:ticketId`, `/wishlist`. Checkout creates a reservation and Razorpay order; ticket issuance and QR status come from backend verification.
 - Live organizer events: `/organizer/events`, `/organizer/events/new`, `/organizer/events/:eventId`, `/organizer/events/:eventId/edit`. These use the organizer and venue APIs. Creation saves a draft at an owned venue; draft edits, cover uploads, publishing, and eligible cancellation call the backend. Published events cannot be edited under the current backend policy. Cancellation is not permanent deletion.
-- Live organizer overview, venues, and check-in: `/organizer`, `/organizer/venues`, `/organizer/venues/new`, and `/organizer/check-in`. Venue creation uses a map pin or an explicit current-location request; organizers do not type coordinates. Check-in accepts a phone camera, keyboard QR reader, or pasted credential; all three validate through the backend. Camera scanning uses `@yudiel/react-qr-scanner` because its current release supports the app's React 19 version. Camera access requires HTTPS or localhost and browser permission. Legacy `/organizer/preview/*` pages remain for illustrative screens, but preview create routes redirect to the live forms.
+- Live organizer overview, venues, and check-in: `/organizer`, `/organizer/venues`, `/organizer/venues/new`, and `/organizer/check-in`. Venue creation uses a map pin or an explicit current-location request; organizers do not type coordinates. Check-in accepts a phone camera, keyboard QR reader, or pasted credential; all three validate through the backend. Camera scanning uses `@yudiel/react-qr-scanner` because its current release supports the app's React 19 version. Camera access requires HTTPS or localhost and browser permission. Legacy `/organizer/preview/*` URLs redirect to live organizer pages, so sample venue and event cards are not shown as saved records.
+
+Organizer management routes check access through the protected organizer API before rendering. An authenticated attendee is sent to `/become-organizer` to complete the existing onboarding; a service error shows a retry option. The backend still enforces the organizer role and ownership for every protected action. Under the current v1 policy, any active user with a verified email can activate their own organizer role.
 
 Guests can browse and select ticket quantity. The event ID and quantity survive the Clerk sign-in redirect. The home page requests browser location and displays upcoming published events within 100 km using venue coordinates. Denying browser location leaves ordinary event discovery available. EventNest does not add attendee coordinates to the user profile. The live organizer event form can select from the first 100 owned venues returned by the venue API.
 
@@ -26,4 +28,4 @@ Venue map tiles come from OpenStreetMap with visible attribution. Tile service a
 
 ## Verification and limitations
 
-Run `npm test`, `npm run lint`, `npm run format:check`, and `npm run build`. Component tests mock Clerk and API responses; they do not prove live OAuth, email or SMS delivery, Razorpay checkout, Cloudinary upload, or production database connectivity. See `docs/api/` for backend contracts. The public organizer profile and several organizer preview screens still use presentation data; their labels identify that content.
+Run `npm test`, `npm run lint`, `npm run format:check`, and `npm run build`. Component tests mock Clerk and API responses; they do not prove live OAuth, email delivery, Razorpay checkout, Cloudinary upload, or production database connectivity. See `docs/api/` for backend contracts. The public organizer profile URL currently redirects to event discovery because the API has no public organizer profile endpoint.

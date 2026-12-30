@@ -2,6 +2,7 @@ import { lazy, Suspense, useLayoutEffect } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthComplete, RequireAuth } from '../features/auth/AuthRoutes'
 import { PageLoadingSkeleton } from '../components/ui/LoadingSkeleton'
+import { RequireOrganizer } from '../features/organizer/RequireOrganizer'
 
 const DiscoverPage = lazy(() =>
   import('../features/events/DiscoverPage').then((module) => ({ default: module.DiscoverPage })),
@@ -12,11 +13,6 @@ const ExplorePage = lazy(() =>
 const EventDetailsPage = lazy(() =>
   import('../features/events/EventDetailsPage').then((module) => ({
     default: module.EventDetailsPage,
-  })),
-)
-const PublicOrganizerPage = lazy(() =>
-  import('../features/events/EventDetailsPage').then((module) => ({
-    default: module.PublicOrganizerPage,
   })),
 )
 const BookingReviewPage = lazy(() =>
@@ -74,11 +70,6 @@ const OrganizerDashboardPage = lazy(() =>
     default: module.OrganizerDashboardPage,
   })),
 )
-const OrganizerEventsPage = lazy(() =>
-  import('../features/organizer/OrganizerEventPages').then((module) => ({
-    default: module.OrganizerEventsPage,
-  })),
-)
 const OrganizerLiveEventsPage = lazy(() =>
   import('../features/organizer/OrganizerLiveEventsPage').then((module) => ({
     default: module.OrganizerLiveEventsPage,
@@ -104,39 +95,9 @@ const OrganizerLiveVenueForm = lazy(() =>
     default: module.OrganizerLiveVenueForm,
   })),
 )
-const EventFormPage = lazy(() =>
-  import('../features/organizer/OrganizerEventPages').then((module) => ({
-    default: module.EventFormPage,
-  })),
-)
-const EventManagementPage = lazy(() =>
-  import('../features/organizer/OrganizerEventPages').then((module) => ({
-    default: module.EventManagementPage,
-  })),
-)
-const VenueManagementPage = lazy(() =>
-  import('../features/organizer/OrganizerVenuePages').then((module) => ({
-    default: module.VenueManagementPage,
-  })),
-)
-const VenueFormPage = lazy(() =>
-  import('../features/organizer/OrganizerVenuePages').then((module) => ({
-    default: module.VenueFormPage,
-  })),
-)
-const AttendeeManagementPage = lazy(() =>
-  import('../features/organizer/OrganizerPeoplePages').then((module) => ({
-    default: module.AttendeeManagementPage,
-  })),
-)
 const CheckInPage = lazy(() =>
   import('../features/organizer/CheckInPage').then((module) => ({
     default: module.CheckInPage,
-  })),
-)
-const OrganizerAnalyticsPage = lazy(() =>
-  import('../features/organizer/OrganizerAnalyticsPage').then((module) => ({
-    default: module.OrganizerAnalyticsPage,
   })),
 )
 
@@ -161,7 +122,7 @@ export function AppRoutes() {
           <Route path="/search" element={<ExplorePage searchResults />} />
           <Route path="/events/:eventId" element={<EventDetailsPage />} />
           <Route path="/booking/review/:eventId" element={<BookingReviewPage />} />
-          <Route path="/organizers/:slug" element={<PublicOrganizerPage />} />
+          <Route path="/organizers/:slug" element={<Navigate to="/explore" replace />} />
           <Route path="/sign-in/*" element={<AuthPage mode="sign-in" />} />
           <Route path="/sign-up/*" element={<AuthPage mode="sign-up" />} />
           <Route path="/verify-email" element={<EmailVerificationPage />} />
@@ -178,35 +139,58 @@ export function AppRoutes() {
             <Route path="/settings" element={<AccountSettingsPage />} />
             <Route path="/become-organizer" element={<BecomeOrganizerPage />} />
             <Route path="/organizer/access-denied" element={<OrganizerAccessDeniedPage />} />
-            <Route path="/organizer" element={<OrganizerDashboardPage />} />
-            <Route path="/organizer/preview" element={<Navigate to="/organizer" replace />} />
-            <Route path="/organizer/events" element={<OrganizerLiveEventsPage />} />
-            <Route path="/organizer/events/new" element={<OrganizerLiveEventForm />} />
-            <Route path="/organizer/events/:eventId/edit" element={<OrganizerLiveEventForm />} />
-            <Route path="/organizer/events/:eventId" element={<OrganizerLiveEventDetailPage />} />
-            <Route path="/organizer/venues" element={<OrganizerLiveVenuesPage />} />
-            <Route path="/organizer/venues/new" element={<OrganizerLiveVenueForm />} />
-            <Route path="/organizer/venues/:venueId/edit" element={<OrganizerLiveVenueForm />} />
-            <Route path="/organizer/check-in" element={<CheckInPage />} />
-            <Route path="/organizer/preview/events" element={<OrganizerEventsPage />} />
-            <Route
-              path="/organizer/preview/events/new"
-              element={<Navigate to="/organizer/events/new" replace />}
-            />
-            <Route path="/organizer/preview/events/:eventId/edit" element={<EventFormPage />} />
-            <Route path="/organizer/preview/events/:eventId" element={<EventManagementPage />} />
-            <Route path="/organizer/preview/venues" element={<VenueManagementPage />} />
-            <Route
-              path="/organizer/preview/venues/new"
-              element={<Navigate to="/organizer/venues/new" replace />}
-            />
-            <Route path="/organizer/preview/venues/:venueId/edit" element={<VenueFormPage />} />
-            <Route path="/organizer/preview/attendees" element={<AttendeeManagementPage />} />
-            <Route
-              path="/organizer/preview/check-in"
-              element={<Navigate to="/organizer/check-in" replace />}
-            />
-            <Route path="/organizer/preview/analytics" element={<OrganizerAnalyticsPage />} />
+            <Route element={<RequireOrganizer />}>
+              <Route path="/organizer" element={<OrganizerDashboardPage />} />
+              <Route path="/organizer/preview" element={<Navigate to="/organizer" replace />} />
+              <Route path="/organizer/events" element={<OrganizerLiveEventsPage />} />
+              <Route path="/organizer/events/new" element={<OrganizerLiveEventForm />} />
+              <Route path="/organizer/events/:eventId/edit" element={<OrganizerLiveEventForm />} />
+              <Route path="/organizer/events/:eventId" element={<OrganizerLiveEventDetailPage />} />
+              <Route path="/organizer/venues" element={<OrganizerLiveVenuesPage />} />
+              <Route path="/organizer/venues/new" element={<OrganizerLiveVenueForm />} />
+              <Route path="/organizer/venues/:venueId/edit" element={<OrganizerLiveVenueForm />} />
+              <Route path="/organizer/check-in" element={<CheckInPage />} />
+              <Route
+                path="/organizer/preview/events"
+                element={<Navigate to="/organizer/events" replace />}
+              />
+              <Route
+                path="/organizer/preview/events/new"
+                element={<Navigate to="/organizer/events/new" replace />}
+              />
+              <Route
+                path="/organizer/preview/events/:eventId/edit"
+                element={<Navigate to="/organizer/events" replace />}
+              />
+              <Route
+                path="/organizer/preview/events/:eventId"
+                element={<Navigate to="/organizer/events" replace />}
+              />
+              <Route
+                path="/organizer/preview/venues"
+                element={<Navigate to="/organizer/venues" replace />}
+              />
+              <Route
+                path="/organizer/preview/venues/new"
+                element={<Navigate to="/organizer/venues/new" replace />}
+              />
+              <Route
+                path="/organizer/preview/venues/:venueId/edit"
+                element={<Navigate to="/organizer/venues" replace />}
+              />
+              <Route
+                path="/organizer/preview/attendees"
+                element={<Navigate to="/organizer" replace />}
+              />
+              <Route
+                path="/organizer/preview/check-in"
+                element={<Navigate to="/organizer/check-in" replace />}
+              />
+              <Route
+                path="/organizer/preview/analytics"
+                element={<Navigate to="/organizer" replace />}
+              />
+            </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

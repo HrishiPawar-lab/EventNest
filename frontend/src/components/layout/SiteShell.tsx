@@ -60,22 +60,7 @@ export function Brand({ light = false }: { light?: boolean }) {
   )
 }
 
-export function PreviewNotice({ children }: { children?: ReactNode }) {
-  return (
-    <p className="border-b border-stone-200 bg-stone-50 px-4 py-1.5 text-center text-[11px] font-normal text-stone-500">
-      {children ||
-        'Explore a preview of EventNest. Event listings, bookings, and organizer metrics shown here are examples.'}
-    </p>
-  )
-}
-
-export function SiteShell({
-  children,
-  preview = true,
-}: {
-  children: ReactNode
-  preview?: boolean
-}) {
+export function SiteShell({ children }: { children: ReactNode }) {
   const { isLoaded, isSignedIn } = useAuth()
   const { signOut } = useClerk()
   const location = useLocation()
@@ -102,7 +87,6 @@ export function SiteShell({
 
   return (
     <div className="min-h-screen bg-paper text-ink">
-      {preview && <PreviewNotice />}
       <header data-compact={compact} className="sticky top-0 z-30 h-[72px]">
         <div
           aria-hidden="true"

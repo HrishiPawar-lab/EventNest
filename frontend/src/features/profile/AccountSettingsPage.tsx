@@ -134,8 +134,7 @@ export function AccountSettingsPage() {
               Your password, connected accounts, and active sessions are managed securely by Clerk.
             </p>
             <p className="mt-4 text-xs text-stone-500">
-              Password changes and session management are not exposed through this EventNest
-              preview.
+              Use your Clerk account settings to change your password or manage active sessions.
             </p>
           </section>
         </div>
